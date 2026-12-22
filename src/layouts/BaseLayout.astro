@@ -1,0 +1,298 @@
+---
+import '../styles/foxui-borderless.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_URL, type Locale } from '../data/licenses';
+
+export interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  canonicalPath: string;
+  altPath: string;
+  activeNav?: 'overview' | 'licenses' | 'artifacts' | 'adopt';
+}
+
+const { title, description, locale, canonicalPath, altPath, activeNav } = Astro.props;
+
+const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+const zhUrl = locale === 'zh' ? canonicalUrl : `${SITE_URL}${altPath}`;
+const enUrl = locale === 'en' ? canonicalUrl : `${SITE_URL}${altPath}`;
+const htmlLang = locale === 'zh' ? 'zh-CN' : 'en';
+const ogLocale = locale === 'zh' ? 'zh_CN' : 'en_US';
+const ogAltLocale = locale === 'zh' ? 'en_US' : 'zh_CN';
+const backToTopLabel = locale === 'zh' ? '返回顶部' : 'Back to top';
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js-ready');
+        try {
+          var stored = localStorage.getItem('foxui-surface');
+          var surface =
+            stored === 'cloud' || stored === 'mist' || stored === 'dark'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'cloud';
+          root.setAttribute('data-surface', surface);
+        } catch (_err) {
+          root.setAttribute('data-surface', 'cloud');
+        }
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FoxDenLab Licenses" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogAltLocale} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-bar"></div>
+    </div>
+
+    <Header locale={locale} activeNav={activeNav} altPath={altPath} />
+
+    <main id="top" class="page-shell">
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+
+    <button
+      type="button"
+      id="back-to-top"
+      class="back-to-top"
+      aria-label={backToTopLabel}
+      title={backToTopLabel}
+    >
+      ↑
+    </button>
+
+    <div id="hud-toast" class="hud-toast" role="status" aria-live="polite">
+      <span class="hud-toast-swatch" aria-hidden="true"></span>
+      <span id="hud-toast-text"></span>
+    </div>
+
+    <script>
+      declare global {
+        interface Window {
+          foxToast?: (msg: string) => void;
+        }
+      }
+
+      type Surface = 'cloud' | 'mist' | 'dark';
+
+      const SURFACE_ORDER: Surface[] = ['cloud', 'mist', 'dark'];
+      const SURFACE_LABELS_ZH: Record<Surface, string> = {
+        cloud: '云白',
+        mist: '冰川',
+        dark: '暗夜',
+      };
+      const SURFACE_LABELS_EN: Record<Surface, string> = {
+        cloud: 'Cloud',
+        mist: 'Mist',
+        dark: 'Dark',
+      };
+
+      const root = document.documentElement;
+      const isZh = root.lang.startsWith('zh');
+      const toastEl = document.getElementById('hud-toast');
+      const toastTextEl = document.getElementById('hud-toast-text');
+      let toastTimer: number | undefined;
+
+      function showToast(msg: string) {
+        if (!toastEl || !toastTextEl || !msg) return;
+        toastTextEl.textContent = msg;
+        toastEl.classList.add('is-shown');
+        if (toastTimer !== undefined) {
+          window.clearTimeout(toastTimer);
+        }
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.remove('is-shown');
+        }, 2000);
+      }
+
+      window.foxToast = showToast;
+
+      /* Scroll progress bar & floating back-to-top button */
+      const progressBar = document.querySelector<HTMLElement>('.scroll-progress-bar');
+      const backToTopBtn = document.getElementById('back-to-top');
+
+      function updateScrollUI() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight,
+        );
+        const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+        if (progressBar) {
+          progressBar.style.setProperty('--scroll-ratio', ratio.toFixed(4));
+        }
+        if (backToTopBtn) {
+          backToTopBtn.classList.toggle('is-visible', scrollTop > 360);
+        }
+      }
+
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      window.addEventListener('resize', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+          const reduced =
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        });
+      }
+
+      /* Progressive reveal observer */
+      const revealNodes = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (revealNodes.length > 0) {
+        const reducedMotion =
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+          revealNodes.forEach((node) => node.classList.add('is-visible'));
+        } else {
+          const observer = new IntersectionObserver(
+            (entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  obs.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+          );
+          revealNodes.forEach((node) => observer.observe(node));
+        }
+      }
+
+      /* 3-state Surface switcher */
+      function isSurface(value: string | undefined): value is Surface {
+        return value === 'cloud' || value === 'mist' || value === 'dark';
+      }
+
+      function syncSurfaceSwitches(surface: Surface) {
+        const idx = SURFACE_ORDER.indexOf(surface);
+        const activeIndex = idx >= 0 ? idx : 0;
+        document.querySelectorAll<HTMLElement>('[data-surface-switch]').forEach((group) => {
+          group.style.setProperty('--sw-index', String(activeIndex));
+          group.querySelectorAll<HTMLButtonElement>('[data-surface-set]').forEach((btn) => {
+            const btnSurface = btn.getAttribute('data-surface-set');
+            const active = btnSurface === surface;
+            btn.setAttribute('aria-pressed', String(active));
+            btn.classList.toggle('is-active', active);
+          });
+        });
+      }
+
+      const initialSurfaceAttr = root.dataset.surface;
+      const initialSurface: Surface = isSurface(initialSurfaceAttr) ? initialSurfaceAttr : 'cloud';
+      syncSurfaceSwitches(initialSurface);
+
+      /* Delegated click handlers: surface switch, accordion, copy */
+      document.addEventListener('click', async (event) => {
+        const target = event.target as HTMLElement | null;
+        if (!target) return;
+
+        const surfaceBtn = target.closest<HTMLButtonElement>('[data-surface-set]');
+        if (surfaceBtn) {
+          const next = surfaceBtn.getAttribute('data-surface-set') ?? undefined;
+          if (!isSurface(next)) return;
+          root.setAttribute('data-surface', next);
+          try {
+            localStorage.setItem('foxui-surface', next);
+          } catch (_err) {
+            // ignore storage errors
+          }
+          syncSurfaceSwitches(next);
+          showToast(
+            isZh
+              ? `表面已切换：${SURFACE_LABELS_ZH[next]}`
+              : `Surface: ${SURFACE_LABELS_EN[next]}`,
+          );
+          return;
+        }
+
+        const specTrigger = target.closest<HTMLElement>('.spec-trigger');
+        if (specTrigger) {
+          const item = specTrigger.closest<HTMLElement>('.spec-item');
+          if (!item) return;
+          const isOpen = item.classList.toggle('is-open');
+          specTrigger.setAttribute('aria-expanded', String(isOpen));
+          return;
+        }
+
+        const copyBtn = target.closest<HTMLElement>('[data-copy], [data-copy-target]');
+        if (copyBtn) {
+          let text = copyBtn.getAttribute('data-copy') ?? '';
+          const selector = copyBtn.getAttribute('data-copy-target');
+          if (selector) {
+            const sourceEl = document.querySelector(selector);
+            if (sourceEl) {
+              text = sourceEl.textContent ?? '';
+            }
+          }
+          if (!text) return;
+
+          let copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              copied = true;
+            }
+          } catch (_err) {
+            copied = false;
+          }
+
+          if (!copied) {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              copied = document.execCommand('copy');
+              ta.remove();
+            } catch (_err) {
+              copied = false;
+            }
+          }
+
+          if (copied) {
+            copyBtn.setAttribute('data-copied', 'true');
+            const customMsg = copyBtn.getAttribute('data-copy-msg');
+            showToast(customMsg || (isZh ? '已复制到剪贴板' : 'Copied to clipboard'));
+            window.setTimeout(() => {
+              copyBtn.removeAttribute('data-copied');
+            }, 1400);
+          } else {
+            showToast(isZh ? '复制失败，请手动复制' : 'Copy failed — please copy manually');
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

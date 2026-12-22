@@ -1,0 +1,39 @@
+---
+import { type Locale } from '../data/licenses';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const artifactsHref = locale === 'zh' ? '/artifacts/' : '/en/artifacts/';
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-meta">
+      <p class="hud-label">FOXDENLAB // OPEN CLAUDE (OC) LICENSE SUITE — LICENSE.FOXDENLAB.DEV</p>
+      <p class="footer-sub">
+        {locale === 'zh'
+          ? '静态许可文本与元数据通过 Cloudflare Pages / Workers 纯静态分发。OC 变体并非 GNU GPLv3、LGPLv3 或标准 MIT 官方协议，亦未获 FSF、MIT 或 OSI 背书，仅供社区参考，不构成正式法律意见。'
+          : 'Static license texts and metadata served via Cloudflare Pages / Workers. OC variants are not official GNU GPLv3, LGPLv3, or standard MIT licenses and are not endorsed by FSF, MIT, or OSI. Reference only; not legal advice.'}
+        <span class="footer-sep" aria-hidden="true">|</span>
+        {locale === 'zh'
+          ? '字体与图标：IBM Plex Sans SC · Departure Mono · Ionicons。'
+          : 'Type & icons: IBM Plex Sans SC · Departure Mono · Ionicons.'}
+      </p>
+    </div>
+
+    <nav
+      class="footer-links"
+      aria-label={locale === 'zh' ? '页脚资源与声明' : 'Footer resources and notices'}
+    >
+      <a href="/licenses.json">licenses.json</a>
+      <a href="/SHA256SUMS.txt">SHA256SUMS.txt</a>
+      <a href={artifactsHref}>{locale === 'zh' ? '完整产物目录' : 'Artifact Registry'}</a>
+      <a href="/fonts/IBMPlexSansSC-LICENSE.txt">IBM Plex Sans SC</a>
+      <a href="/fonts/DepartureMono-LICENSE.txt">Departure Mono</a>
+      <a href="/notices/Ionicons-LICENSE.txt">Ionicons</a>
+    </nav>
+  </div>
+</footer>

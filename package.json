@@ -1,0 +1,22 @@
+{
+  "name": "foxdenlab-licenses",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "build:artifacts": "node scripts/build-artifacts.mjs",
+    "dev": "node scripts/build-artifacts.mjs && astro dev",
+    "build": "node scripts/build-artifacts.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "cf:deploy": "pnpm build && wrangler deploy"
+  },
+  "dependencies": {
+    "astro": "^5.16.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.0"
+  }
+}

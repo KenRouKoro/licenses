@@ -19,3 +19,20 @@ desktop.ini
 *.tmp
 *.bak
 *.orig
+
+# Node / pnpm / Astro / Cloudflare build outputs
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# Generated static artifact copies (built from base/ and clauses/ via scripts/build-artifacts.mjs)
+src/generated/
+public/merged/
+public/clauses/
+public/base/
+public/GPL3-OC-1.0.txt
+public/LGPL3-OC-1.0.txt
+public/MIT-OC-1.0.txt
+public/licenses.json
+public/SHA256SUMS.txt

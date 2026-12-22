@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 · 页面未找到 · FoxDenLab Licenses"
+  description="请求的页面或静态许可证路径不存在。请返回首页、英文版或静态产物目录。"
+  locale="zh"
+  canonicalPath="/404.html"
+  altPath="/en/"
+>
+  <section class="control-box">
+    <div class="control-box-head">
+      <span class="hud-label">ERROR 404 // NOT FOUND</span>
+      <span class="tag tag-subtle">LICENSE.FOXDENLAB.DEV</span>
+    </div>
+    <div class="control-box-body">
+      <div class="stack-sm">
+        <h1 class="sec-title">未找到请求的页面</h1>
+        <p class="sec-note" style="max-width: 60ch;">
+          The requested page or static path does not exist on license.foxdenlab.dev.
+        </p>
+      </div>
+
+      <div class="control-status-bar">
+        <span>请检查 URL 路径，或返回首页与静态产物目录获取所需文本与校验清单。</span>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/" class="btn btn-cobalt">返回中文首页</a>
+        <a href="/en/" class="btn btn-earth">English Home</a>
+        <a href="/artifacts/" class="btn">静态产物目录</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

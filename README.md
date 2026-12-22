@@ -56,9 +56,11 @@ Inspired by [delip/declauded](https://github.com/delip/declauded) (`MITNC-1.0`),
 3. **AGPL-Style Reciprocal Trigger (No Distribution Required)**
    Any use by Anthropic for pre-training, continued pre-training, fine-tuning, alignment (RLHF/RLAIF), distillation, synthetic data generation, benchmark evaluation, or operational integration triggers disclosure—even if the model is never distributed and only deployed remotely (API/web/agent) or run as an internal research model. Disclosure is due by the **earlier of first external deployment or 30 calendar days after triggering use**, free of charge and without restrictions prohibiting independent pre-training research or modification.
 4. **Anti-Bypass Protections**
-   - **GPLv3 Sections 7 & 10 Override**: Part I is a scope limitation and condition precedent, not a removable "further restriction" under GPLv3 Section 7, and flows down automatically to all downstream recipients.
-   - **LGPLv3 Linking Exception Override**: LGPLv3 Sections 3–5 (Combined Works / dynamic linking) do **not** exempt Anthropic from model disclosure, while remaining completely intact for all non-Anthropic users.
-   - **MIT Sublicensing Guard**: Preserves full MIT permissiveness (commercial use, proprietary integration, sublicensing) for non-Anthropic users while prohibiting any third party from stripping Part I via sublicensing to launder the Work for Anthropic.
+   - **Condition Precedent & Automatic Termination for All Parties**: Part I is an essential condition precedent binding on **all** licensees and recipients (not only Anthropic). Any party that strips Part I or purports to transfer the Work free of Part I suffers immediate automatic termination (with no GPLv3 Section 8 cure/reinstatement window), while compliant downstream recipients who received Part I intact remain protected. Written waivers require **all applicable copyright holders**.
+   - **No Severance into Baseline License**: Part I and the baseline text form an indivisible grant. If any provision of Part I is held unenforceable, it may **not** be severed to leave unmodified GPLv3, LGPLv3, or MIT standing as a standalone license for Anthropic.
+   - **GPLv3 Sections 7, 8, 10, 11, 13 & 14 Override**: Part I is not a removable "further restriction" under GPLv3 Section 7, flows down automatically (Section 10), cannot be bypassed via AGPLv3 combination (Section 13), and cannot be stripped via any `"or any later version"` or proxy upgrade (Section 14 / LGPLv3 Section 6).
+   - **LGPLv3 Sections 2(b), 3, 4, 5 & 6 Override**: LGPLv3 Sections 3–5 (Combined Works / dynamic linking / header incorporation) do **not** exempt Anthropic from model disclosure, and exercising Section 2(b) conversion may only convey under `GPL3-OC-1.0` (retaining Part I)—while leaving non-Anthropic linking freedoms intact.
+   - **MIT Sublicensing Guard**: Preserves full MIT permissiveness (commercial use, proprietary integration, sublicensing) for non-Anthropic users while prohibiting any party from sublicensing, relicensing, or transferring the Work to **any person or entity** free of Part I (blocking two-step laundering).
    - **Express TDM Opt-Out**: Absent full compliance with disclosure obligations, asserts an explicit machine-readable and contractual opt-out from text and data mining (TDM) exceptions, including Article 4(3) of EU Directive 2019/790 and equivalent laws worldwide.
 
 ---
@@ -78,6 +80,11 @@ SPDX-License-Identifier: LicenseRef-GPL3-OpenClaude-1.0
 SPDX-License-Identifier: LicenseRef-LGPL3-OpenClaude-1.0
 SPDX-License-Identifier: LicenseRef-MIT-OpenClaude-1.0
 ```
+
+> **Adoption Hygiene (Prevent Misclassification & Invalid Stripping):**
+> - **Own the full copyright**: Only apply these variants to code you wholly own (or where all contributors agree to the OC license). Do **not** overlay `GPL3-OC-1.0` / `LGPL3-OC-1.0` onto unmodified upstream GPLv3/LGPLv3 code—downstream parties could lawfully strip Part I under GPLv3 Section 7.
+> - **Avoid conflicting metadata**: Do **not** put `"MIT"`, `"GPL-3.0"`, or `"LGPL-3.0"` in `package.json`, `Cargo.toml`, `pyproject.toml`, etc., and do **not** copy `"or (at your option) any later version"` headers from the GPLv3 appendix. Add the `LicenseRef-*-OpenClaude-1.0` SPDX header directly to source files so automated scanners do not misread the verbatim baseline text in Part II/III.
+> - **Reinforce TDM opt-out**: For repositories or sites invoking EU Directive 2019/790 Art. 4(3), pair the `LICENSE` text with machine-readable signals such as `robots.txt` or `tdmrep.json`.
 
 ### 2. Rebuild Merged Licenses After Editing Clauses
 

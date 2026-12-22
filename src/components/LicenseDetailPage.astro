@@ -1,0 +1,562 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from './SectionHeader.astro';
+import Icon from './Icon.astro';
+import {
+  LICENSE_TEXTS,
+  LICENSE_VARIANTS,
+  SITE_URL,
+  UI_COPY,
+  formatBytes,
+  getArtifactByPath,
+  getVariant,
+  type LicenseSlug,
+  type Locale,
+} from '../data/licenses';
+
+interface Props {
+  locale: Locale;
+  slug: LicenseSlug;
+}
+
+const { locale, slug } = Astro.props;
+const variant = getVariant(slug);
+const copy = UI_COPY[locale];
+const prefix = locale === 'zh' ? '' : '/en';
+const altPrefix = locale === 'zh' ? '/en' : '';
+const canonicalPath = `${prefix}/licenses/${variant.slug}/`;
+const altPath = `${altPrefix}/licenses/${variant.slug}/`;
+const defaultYear = String(new Date().getFullYear());
+
+const mergedArtifact = getArtifactByPath(`/merged/${variant.mergedFile}`);
+const clauseArtifact = getArtifactByPath(`/clauses/${variant.clauseFile}`);
+const baseArtifact = getArtifactByPath(`/base/${variant.baseFile}`);
+
+interface ViewerTab {
+  id: string;
+  label: string;
+  path: string;
+  filename: string;
+  lines: number;
+  bytes: number;
+  sizeLabel: string;
+  sha256: string;
+  text: string;
+  isMerged?: boolean;
+}
+
+const mergedTexts = LICENSE_TEXTS.merged as Record<string, string>;
+const clauseTexts = LICENSE_TEXTS.clauses as Record<string, string>;
+const baseTexts = LICENSE_TEXTS.base as Record<string, string>;
+
+const tabs: ViewerTab[] = [
+  {
+    id: 'merged',
+    label: copy.detail.tabMerged,
+    path: `/merged/${variant.mergedFile}`,
+    filename: variant.mergedFile,
+    lines: mergedArtifact.lines,
+    bytes: mergedArtifact.bytes,
+    sizeLabel: formatBytes(mergedArtifact.bytes),
+    sha256: mergedArtifact.sha256,
+    text: mergedTexts[variant.mergedFile] ?? '',
+    isMerged: true,
+  },
+  {
+    id: 'clause',
+    label: copy.detail.tabClause,
+    path: `/clauses/${variant.clauseFile}`,
+    filename: variant.clauseFile,
+    lines: clauseArtifact.lines,
+    bytes: clauseArtifact.bytes,
+    sizeLabel: formatBytes(clauseArtifact.bytes),
+    sha256: clauseArtifact.sha256,
+    text: clauseTexts[variant.clauseFile] ?? '',
+  },
+  {
+    id: 'base',
+    label: copy.detail.tabBase,
+    path: `/base/${variant.baseFile}`,
+    filename: variant.baseFile,
+    lines: baseArtifact.lines,
+    bytes: baseArtifact.bytes,
+    sizeLabel: formatBytes(baseArtifact.bytes),
+    sha256: baseArtifact.sha256,
+    text: baseTexts[variant.baseFile] ?? '',
+  },
+];
+
+if (variant.extraBaseFile) {
+  const extraArtifact = getArtifactByPath(`/base/${variant.extraBaseFile}`);
+  tabs.push({
+    id: 'extra-base',
+    label: copy.detail.tabExtraBase,
+    path: `/base/${variant.extraBaseFile}`,
+    filename: variant.extraBaseFile,
+    lines: extraArtifact.lines,
+    bytes: extraArtifact.bytes,
+    sizeLabel: formatBytes(extraArtifact.bytes),
+    sha256: extraArtifact.sha256,
+    text: baseTexts[variant.extraBaseFile] ?? '',
+  });
+}
+
+const initialTab = tabs[0];
+const curlCmd = `curl -fsSL ${SITE_URL}/${variant.mergedFile} -o LICENSE`;
+const spdxHeader = `SPDX-License-Identifier: ${variant.spdx}`;
+
+const safeViewerJson = JSON.stringify({
+  supportsMitGenerator: Boolean(variant.supportsPlaceholderGenerator),
+  tabs,
+  labels: {
+    copied: locale === 'zh' ? '已复制当前文本' : 'Copied active text',
+    downloaded: locale === 'zh' ? '已下载文件' : 'Downloaded file',
+    matches: copy.detail.searchMatches,
+  },
+}).replace(/</g, '\\u003c');
+---
+
+<BaseLayout
+  title={`${variant.shortName} · ${copy.siteTitle}`}
+  description={variant.summary[locale]}
+  locale={locale}
+  canonicalPath={canonicalPath}
+  altPath={altPath}
+  activeNav="licenses"
+>
+  <!-- Variant Switcher & Back Link -->
+  <section data-reveal>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+      <a href={`${prefix}/#overview`} class="btn btn-sm">
+        <Icon name="chevron-forward" size={13} class="back-chevron" />
+        <span>{copy.detail.backToOverview}</span>
+      </a>
+
+      <nav aria-label={locale === 'zh' ? '切换协议变体' : 'Switch license variant'} style="display:flex;gap:6px;flex-wrap:wrap;">
+        {LICENSE_VARIANTS.map((v) => (
+          <a
+            href={`${prefix}/licenses/${v.slug}/`}
+            class:list={['btn btn-sm mono', v.slug === variant.slug && 'btn-cobalt']}
+            aria-current={v.slug === variant.slug ? 'page' : undefined}
+          >
+            {v.shortName}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <SectionHeader
+      indexTag={variant.category[locale]}
+      caption={variant.baseName}
+      title={`${variant.shortName} — ${variant.fullName[locale]}`}
+      note={variant.summary[locale]}
+      as="h1"
+    />
+
+    <div class="control-box">
+      <div class="control-box-head hud-label">
+        <span>{copy.detail.quickCommands}</span>
+        <span>{variant.shortName}</span>
+      </div>
+
+      <div class="control-box-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <span class="tag tag-subtle mono">{variant.spdx}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href={`/${variant.mergedFile}`} class="btn btn-sm">
+              <Icon name="open" size={13} />
+              <span>{copy.buttons.rawTxt}</span>
+            </a>
+            <a href={`/${variant.mergedFile}`} download="LICENSE" class="btn btn-sm btn-cobalt">
+              <Icon name="download" size={13} />
+              <span>{copy.buttons.download}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">
+            <span>SPDX Header</span>
+            <span class="field-meta">SOURCE FILE TAG</span>
+          </span>
+          <div class="code-strip">
+            <code>{spdxHeader}</code>
+            <button type="button" class="btn btn-sm" data-copy={spdxHeader}>
+              <Icon name="copy" size={12} />
+              <span>{copy.buttons.copy}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">
+            <span>curl</span>
+            <span class="field-meta">DIRECT FETCH</span>
+          </span>
+          <div class="code-strip">
+            <code>{curlCmd}</code>
+            <button type="button" class="btn btn-sm" data-copy={curlCmd}>
+              <Icon name="copy" size={12} />
+              <span>{copy.buttons.copy}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-cols">
+          <div class="mini-spec">
+            <span class="hud-label">{copy.table.useCase}</span>
+            <p>{variant.targetUseCase[locale]}</p>
+          </div>
+          <div class="mini-spec">
+            <span class="hud-label">{copy.table.nonAnthropic}</span>
+            <p>{variant.nonAnthropicFreedom[locale]}</p>
+          </div>
+          <div class="mini-spec">
+            <span class="hud-label">{copy.table.antiBypass}</span>
+            <p>{variant.antiBypassHighlight[locale]}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conditional MIT Placeholder Generator -->
+  {variant.supportsPlaceholderGenerator && (
+    <section aria-label={copy.detail.mitGeneratorTitle} data-reveal style="--reveal-delay: 50ms;">
+      <div class="control-box">
+        <div class="control-box-head hud-label">
+          <span>INTERACTIVE GENERATOR</span>
+          <span>MIT-OC-1.0 PART II</span>
+        </div>
+
+        <div class="control-box-body">
+          <p style="font-size:13.5px;color:var(--ink-body);line-height:1.65;">
+            {copy.detail.mitGeneratorSub}
+          </p>
+
+          <div class="mit-form-grid">
+            <div class="field-group">
+              <label class="field-label" for="mit-year">{copy.detail.yearLabel}</label>
+              <input
+                id="mit-year"
+                type="text"
+                class="input-rect mono"
+                value={defaultYear}
+                placeholder={defaultYear}
+                data-mit-year
+              />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="mit-holder">{copy.detail.holderLabel}</label>
+              <input
+                id="mit-holder"
+                type="text"
+                class="input-rect"
+                value=""
+                placeholder={locale === 'zh' ? '例如：FoxDenLab Contributors' : 'e.g. FoxDenLab Contributors'}
+                data-mit-holder
+              />
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-cobalt" data-mit-download>
+                <Icon name="download" size={14} />
+                <span>{copy.buttons.download}</span>
+              </button>
+              <button type="button" class="btn" data-mit-copy>
+                <Icon name="copy" size={14} />
+                <span>{copy.buttons.copyText}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Interactive Full-Text Viewer -->
+  <section aria-label={locale === 'zh' ? '协议全文阅读器' : 'Full-Text Viewer'} data-reveal style="--reveal-delay: 80ms;">
+    <div class="control-box">
+      <div class="control-box-head hud-label">
+        <span>{locale === 'zh' ? '协议全文阅读器' : 'FULL-TEXT VIEWER'}</span>
+        <span data-viewer-filename>{initialTab.filename}</span>
+      </div>
+
+      <div class="control-box-body">
+        <div style="overflow-x:auto;">
+          <div
+            class="fox-switch fox-switch--lg"
+            role="tablist"
+            aria-label={locale === 'zh' ? '切换文件视图' : 'Switch document view'}
+            data-viewer-tabs
+            style={`--sw-count: ${tabs.length}; --sw-index: 0; min-width: min-content;`}
+          >
+            {tabs.map((tab, idx) => (
+              <button
+                type="button"
+                class:list={['fox-switch-item', idx === 0 && 'is-active']}
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-viewer-tab={idx}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="viewer-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:240px;">
+            <input
+              type="search"
+              class="input-rect"
+              placeholder={copy.detail.searchPlaceholder}
+              aria-label={copy.detail.searchPlaceholder}
+              data-viewer-search
+            />
+            <span class="tag tag-subtle mono hidden" data-viewer-match-count>0</span>
+            <button type="button" class="btn btn-sm hidden" data-viewer-clear>
+              <Icon name="close" size={12} />
+              <span>{copy.detail.clearSearch}</span>
+            </button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" data-viewer-copy>
+              <Icon name="copy" size={13} />
+              <span>{copy.buttons.copyText}</span>
+            </button>
+            <button type="button" class="btn btn-sm" data-viewer-download>
+              <Icon name="download" size={13} />
+              <span>{locale === 'zh' ? '下载 .txt' : 'Download .txt'}</span>
+            </button>
+            <a href={initialTab.path} class="btn btn-sm" data-viewer-raw>
+              <Icon name="open" size={13} />
+              <span>{copy.buttons.rawTxt}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="control-status-bar">
+          <span data-viewer-path>{initialTab.path}</span>
+          <span data-viewer-size>{initialTab.lines} lines · {initialTab.sizeLabel}</span>
+          <button
+            type="button"
+            class="inline-link mono"
+            style="font-size:11px;cursor:pointer;word-break:break-all;text-align:left;"
+            data-copy={initialTab.sha256}
+            data-viewer-sha
+            title={locale === 'zh' ? '点击复制完整 SHA-256' : 'Click to copy full SHA-256'}
+          >
+            SHA-256: {initialTab.sha256}
+          </button>
+        </div>
+
+        <div class="scroll-pane">
+          <pre class="license-pre" data-viewer-pre>{initialTab.text}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    :global(.back-chevron) {
+      transform: rotate(180deg);
+    }
+  </style>
+
+  <script type="application/json" id="viewer-data" set:html={safeViewerJson}></script>
+
+  <script is:inline>
+    (function () {
+      const dataEl = document.getElementById('viewer-data');
+      if (!dataEl) return;
+
+      const data = JSON.parse(dataEl.textContent || '{}');
+      const tabsData = Array.isArray(data.tabs) ? data.tabs : [];
+      if (tabsData.length === 0) return;
+
+      const tablist = document.querySelector('[data-viewer-tabs]');
+      const tabButtons = tablist ? Array.from(tablist.querySelectorAll('[data-viewer-tab]')) : [];
+      const searchInput = document.querySelector('[data-viewer-search]');
+      const matchBadge = document.querySelector('[data-viewer-match-count]');
+      const clearBtn = document.querySelector('[data-viewer-clear]');
+      const preEl = document.querySelector('[data-viewer-pre]');
+      const filenameEl = document.querySelector('[data-viewer-filename]');
+      const pathEl = document.querySelector('[data-viewer-path]');
+      const sizeEl = document.querySelector('[data-viewer-size]');
+      const shaEl = document.querySelector('[data-viewer-sha]');
+      const rawLink = document.querySelector('[data-viewer-raw]');
+      const copyBtn = document.querySelector('[data-viewer-copy]');
+      const dlBtn = document.querySelector('[data-viewer-download]');
+
+      const yearInput = document.querySelector('[data-mit-year]');
+      const holderInput = document.querySelector('[data-mit-holder]');
+      const mitCopyBtn = document.querySelector('[data-mit-copy]');
+      const mitDlBtn = document.querySelector('[data-mit-download]');
+
+      let activeIndex = 0;
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function applyMitPlaceholders(text) {
+        if (!data.supportsMitGenerator || !yearInput || !holderInput) return text;
+        const year = yearInput.value.trim() || '[YEAR]';
+        const holder = holderInput.value.trim() || '[COPYRIGHT HOLDER]';
+        return text.replace('[YEAR]', year).replace('[COPYRIGHT HOLDER]', holder);
+      }
+
+      function getCurrentText() {
+        const tab = tabsData[activeIndex];
+        const raw = tab ? String(tab.text || '') : '';
+        return tab && tab.isMerged ? applyMitPlaceholders(raw) : raw;
+      }
+
+      function renderViewer() {
+        const tab = tabsData[activeIndex];
+        if (!tab || !preEl) return;
+
+        const text = getCurrentText();
+        const query = searchInput ? searchInput.value.trim() : '';
+
+        if (filenameEl) filenameEl.textContent = tab.filename;
+        if (pathEl) pathEl.textContent = tab.path;
+        if (sizeEl) sizeEl.textContent = tab.lines + ' lines · ' + tab.sizeLabel;
+        if (shaEl) {
+          shaEl.textContent = 'SHA-256: ' + tab.sha256;
+          shaEl.setAttribute('data-copy', tab.sha256);
+        }
+        if (rawLink) rawLink.setAttribute('href', tab.path);
+
+        if (!query) {
+          preEl.textContent = text;
+          if (matchBadge) matchBadge.classList.add('hidden');
+          if (clearBtn) clearBtn.classList.add('hidden');
+          return;
+        }
+
+        const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(escapedQuery, 'gi');
+        let count = 0;
+        let lastIndex = 0;
+        let html = '';
+        let match;
+
+        while ((match = re.exec(text)) !== null) {
+          html += escapeHtml(text.slice(lastIndex, match.index));
+          html += '<mark>' + escapeHtml(match[0]) + '</mark>';
+          lastIndex = re.lastIndex;
+          count++;
+          if (match[0].length === 0) re.lastIndex++;
+        }
+        html += escapeHtml(text.slice(lastIndex));
+        preEl.innerHTML = html;
+
+        if (matchBadge) {
+          matchBadge.textContent = count + ' ' + (data.labels?.matches || 'matches');
+          matchBadge.classList.remove('hidden');
+        }
+        if (clearBtn) {
+          clearBtn.classList.remove('hidden');
+        }
+      }
+
+      async function copyToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        window.foxToast?.(data.labels?.copied || 'Copied');
+      }
+
+      function triggerDownload(filename, text) {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        window.foxToast?.((data.labels?.downloaded || 'Downloaded') + ': ' + filename);
+      }
+
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          activeIndex = idx;
+          if (tablist) tablist.style.setProperty('--sw-index', String(idx));
+          tabButtons.forEach((b, i) => {
+            const active = i === idx;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.classList.toggle('is-active', active);
+          });
+          renderViewer();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', renderViewer);
+      }
+
+      if (clearBtn && searchInput) {
+        clearBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          renderViewer();
+          searchInput.focus();
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          copyToClipboard(getCurrentText());
+        });
+      }
+
+      if (dlBtn) {
+        dlBtn.addEventListener('click', () => {
+          const tab = tabsData[activeIndex];
+          if (!tab) return;
+          triggerDownload(tab.filename, getCurrentText());
+        });
+      }
+
+      if (yearInput) yearInput.addEventListener('input', renderViewer);
+      if (holderInput) holderInput.addEventListener('input', renderViewer);
+
+      if (mitCopyBtn) {
+        mitCopyBtn.addEventListener('click', () => {
+          const mergedTab = tabsData.find((t) => t.isMerged);
+          if (!mergedTab) return;
+          copyToClipboard(applyMitPlaceholders(String(mergedTab.text || '')));
+        });
+      }
+
+      if (mitDlBtn) {
+        mitDlBtn.addEventListener('click', () => {
+          const mergedTab = tabsData.find((t) => t.isMerged);
+          if (!mergedTab) return;
+          triggerDownload('LICENSE', applyMitPlaceholders(String(mergedTab.text || '')));
+        });
+      }
+
+      renderViewer();
+    })();
+  </script>
+</BaseLayout>

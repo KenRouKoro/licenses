@@ -1,0 +1,25 @@
+---
+export interface Props {
+  indexTag: string;
+  caption?: string;
+  title: string;
+  note?: string;
+  meta?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  id?: string;
+}
+
+const { indexTag, caption, title, note, meta, as = 'h2', id } = Astro.props;
+const HeadingTag = as;
+---
+
+<div class="sec-head">
+  <div class="sec-head-left">
+    <div class="sec-index">
+      <span class="sec-index-tag">{indexTag}</span>
+      {caption && <span>{caption}</span>}
+    </div>
+    <HeadingTag id={id} class="sec-title">{title}</HeadingTag>
+  </div>
+  {note ? <p class="sec-note">{note}</p> : meta ? <span class="sec-meta">{meta}</span> : null}
+</div>

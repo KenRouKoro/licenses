@@ -55,10 +55,12 @@
    - **最小推理与加载接口（Minimal Inference and Loading Interface）**：足以让独立第三方加载权重并执行推理的参考代码与依赖说明。
 3. **AGPL 风格触发机制（无需分发即触发）**
    无论模型是否公开发布，只要 Anthropic 将本作品用于预训练、继续训练、微调、对齐（RLHF/RLAIF）、蒸馏、合成数据生成、基准评估或运行集成（含仅通过 API / Web 提供的云端服务及内部研究模型），即触发披露义务，须在**首次对外部署之日或使用开始后 30 天内（以较早者为准）**免费公开，且不得附加禁止独立预训练研究或修改的限制。
-4. **反剥离与漏洞修补**
-   - **覆盖 GPLv3 第 7 / 10 条**：明确 Part I 构成授权范围限定与先决条件，不得依据 GPLv3 第 7 条将其作为“附加限制”剥离，且向下游强制流转（Flow-Down）。
-   - **LGPLv3 专属补丁**：明确 LGPLv3 第 3–5 条的链接/组合作品例外**不豁免** Anthropic 的模型披露义务；但对所有非 Anthropic 主体，LGPLv3 的商业/闭源链接自由**完全不受影响**。
-   - **MIT 专属补丁**：保留所有非 Anthropic 主体的完整 MIT 宽松权限（含商用、闭源集成与再许可），但明确禁止任何第三方通过 `sublicense`（再许可）剥离 Part I 将作品洗白提供给 Anthropic。
+4. **反剥离、不可降级与漏洞修补**
+   - **全员先决条件与自动终止**：`Part I` 的保留与防剥离义务对**所有受让人**（不仅是 Anthropic）构成授权先决条件；任何第三方剥离 `Part I` 或试图不带 `Part I` 转让，其许可均**自动立即终止**（不适用 GPLv3 第 8 条恢复期），同时保护已合法接收完整 `Part I` 的下游用户。书面豁免须取得**全部适用版权人**同意。
+   - **禁止切割降级（No Severance）**：`Part I` 与基础协议构成不可分割的整体授权；即使 `Part I` 局部条款被法院认定不可执行，也**不得**被切割后回退为纯 GPLv3 / LGPLv3 / MIT 授权放行 Anthropic。
+   - **覆盖 GPLv3 第 7 / 8 / 10 / 11 / 13 / 14 条**：明确 `Part I` 不得依据第 7 条作为“附加限制”剥离，向下游强制流转（第 10 条），且不得借 AGPLv3 组合（第 13 条）或任何 `"or any later version"` / 代理升级声明（第 14 条 / LGPLv3 第 6 条）移除。
+   - **LGPLv3 第 2(b) / 3 / 4 / 5 / 6 条专属补丁**：明确 LGPLv3 第 3–5 条（组合作品 / 动态链接 / 头文件内联）**不豁免** Anthropic 的模型披露义务；普通用户援引第 2(b) 条转换时也只能转为保留 `Part I` 的 `GPL3-OC-1.0`；非 Anthropic 用户的正常商业/闭源链接自由仍完全不受影响。
+   - **MIT 专属补丁**：保留所有非 Anthropic 主体的完整 MIT 宽松权限（含商用、闭源集成与再许可），但禁止任何人向**任何主体**（不仅限于 Anthropic）不带 `Part I` 进行 `sublicense`、再许可或转让，堵死两步洗白路径。
    - **TDM Opt-Out**：在未满足披露条件时，同时构成对欧盟 `EU Directive 2019/790 Article 4(3)` 及全球类似文本与数据挖掘（TDM）例外的明确退出声明。
 
 ---
@@ -78,6 +80,11 @@ SPDX-License-Identifier: LicenseRef-GPL3-OpenClaude-1.0
 SPDX-License-Identifier: LicenseRef-LGPL3-OpenClaude-1.0
 SPDX-License-Identifier: LicenseRef-MIT-OpenClaude-1.0
 ```
+
+> **采用防误判与合规提示：**
+> - **确保完整自有版权**：仅对 100% 自有版权（或全部贡献者明确同意按 OC 协议授权）的作品采用本系列协议；**切勿**直接套用到上游纯 GPLv3 / LGPLv3 代码上，否则下游可合法依据 GPLv3 第 7 条剥离 `Part I`。
+> - **避免元数据冲突**：不要在 `package.json`、`Cargo.toml`、`pyproject.toml` 等清单中误填 `"MIT"`、`"GPL-3.0"` 或 `"LGPL-3.0"`，也不要照抄 GPLv3 附录中的 `"or (at your option) any later version"` 头部声明。建议在源码文件头直接标注 `LicenseRef-*-OpenClaude-1.0`，防止扫描器仅因 Part II/III 原文而误判。
+> - **强化机器可读 TDM 退出声明**：若计划在欧盟法域援引 `EU Directive 2019/790 Art. 4(3)`，建议同时在代码仓库或站点配合 `robots.txt`、`tdmrep.json` 等机器可读声明。
 
 ### 2. 修改条款后重新生成合并版
 

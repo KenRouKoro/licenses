@@ -1,0 +1,784 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from './SectionHeader.astro';
+import Icon from './Icon.astro';
+import {
+  CORE_PILLARS,
+  LICENSE_TEXTS,
+  LICENSE_VARIANTS,
+  SITE_URL,
+  UI_COPY,
+  formatBytes,
+  getArtifactByPath,
+  type Locale,
+} from '../data/licenses';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = UI_COPY[locale];
+const prefix = locale === 'zh' ? '' : '/en';
+const altPrefix = locale === 'zh' ? '/en' : '';
+const canonicalPath = prefix ? `${prefix}/` : '/';
+const altPath = altPrefix ? `${altPrefix}/` : '/';
+const pillars = CORE_PILLARS[locale];
+const defaultYear = String(new Date().getFullYear());
+const mitRawText = LICENSE_TEXTS.merged['MIT-OC-1.0.txt'] ?? '';
+const safeMitJson = JSON.stringify({ text: mitRawText }).replace(/</g, '\\u003c');
+
+const variantCards = LICENSE_VARIANTS.map((v) => {
+  const artifact = getArtifactByPath(`/merged/${v.mergedFile}`);
+  return {
+    ...v,
+    lines: artifact.lines,
+    bytes: artifact.bytes,
+    sha256: artifact.sha256,
+    curlCmd: `curl -fsSL ${SITE_URL}/${v.mergedFile} -o LICENSE`,
+    pwshCmd: `irm ${SITE_URL}/${v.mergedFile} -OutFile LICENSE`,
+    spdxHeader: `SPDX-License-Identifier: ${v.spdx}`,
+  };
+});
+
+const statAccents = [
+  { color: 'var(--c-stratos)', isPrimary: true },
+  { color: 'var(--c-chambray)', isPrimary: false },
+  { color: 'var(--c-tropical)', isPrimary: false },
+  { color: 'var(--c-glacier)', isPrimary: false },
+];
+
+const quickLinks = [
+  { href: '/licenses.json', label: '/licenses.json', meta: 'JSON' },
+  { href: '/SHA256SUMS.txt', label: '/SHA256SUMS.txt', meta: 'SHA' },
+  { href: '/GPL3-OC-1.0.txt', label: '/GPL3-OC-1.0.txt', meta: 'TXT' },
+  { href: '/LGPL3-OC-1.0.txt', label: '/LGPL3-OC-1.0.txt', meta: 'TXT' },
+  { href: '/MIT-OC-1.0.txt', label: '/MIT-OC-1.0.txt', meta: 'TXT' },
+];
+
+const disclaimerItems = locale === 'zh'
+  ? [
+      {
+        code: '01',
+        title: '非官方背书与逐字保留上游原文（base/）',
+        body: copy.disclaimers[0],
+        metricLabel: 'UPSTREAM BASE',
+        metricValue: 'VERBATIM',
+      },
+      {
+        code: '02',
+        title: 'OSI OSD #5 分类与对等 Copyleft 定位',
+        body: copy.disclaimers[1],
+        metricLabel: 'CLASSIFICATION',
+        metricValue: 'SOURCE-AVAIL',
+      },
+      {
+        code: '03',
+        title: '社区参考文本 / 不构成正式法律意见',
+        body: copy.disclaimers[2],
+        metricLabel: 'LEGAL STATUS',
+        metricValue: 'NO WARRANTY',
+      },
+    ]
+  : [
+      {
+        code: '01',
+        title: 'Non-Endorsement & Verbatim Upstream base/',
+        body: copy.disclaimers[0],
+        metricLabel: 'UPSTREAM BASE',
+        metricValue: 'VERBATIM',
+      },
+      {
+        code: '02',
+        title: 'OSI OSD #5 Classification & Reciprocal Copyleft',
+        body: copy.disclaimers[1],
+        metricLabel: 'CLASSIFICATION',
+        metricValue: 'SOURCE-AVAIL',
+      },
+      {
+        code: '03',
+        title: 'Community Reference / Not Formal Legal Advice',
+        body: copy.disclaimers[2],
+        metricLabel: 'LEGAL STATUS',
+        metricValue: 'NO WARRANTY',
+      },
+    ];
+
+const artifactTree = `license.foxdenlab.dev/
+├── GPL3-OC-1.0.txt             # Root shortcut (copy of merged/GPL3-OC-1.0.txt)
+├── LGPL3-OC-1.0.txt            # Root shortcut (copy of merged/LGPL3-OC-1.0.txt)
+├── MIT-OC-1.0.txt              # Root shortcut (copy of merged/MIT-OC-1.0.txt)
+├── licenses.json               # Machine-readable catalog & SHA-256 metadata
+├── SHA256SUMS.txt              # Verifiable SHA-256 digest manifest
+├── merged/
+│   ├── GPL3-OC-1.0.txt         # Part I (OC) + Part II (verbatim GNU GPLv3)
+│   ├── LGPL3-OC-1.0.txt        # Part I (OC) + Part II (LGPLv3) + Part III (GPLv3)
+│   └── MIT-OC-1.0.txt          # Part I (OC) + Part II (MIT template)
+├── clauses/
+│   ├── OC-1.0-GPL3.txt         # Standalone overlay clause for GPLv3
+│   ├── OC-1.0-LGPL3.txt        # Standalone overlay clause for LGPLv3
+│   └── OC-1.0-MIT.txt          # Standalone overlay clause for MIT
+└── base/
+    ├── GPL-3.0.txt             # Verbatim upstream GNU GPLv3
+    ├── LGPL-3.0.txt            # Verbatim upstream GNU LGPLv3
+    └── MIT.txt                 # Verbatim upstream MIT template`;
+---
+
+<BaseLayout
+  title={copy.siteTitle}
+  description={copy.siteDescription}
+  locale={locale}
+  canonicalPath={canonicalPath}
+  altPath={altPath}
+  activeNav="overview"
+>
+  <!-- Section 00 — Hero & Asymmetric Metro Tiles + Telemetry Strip -->
+  <section aria-label={copy.hero.title}>
+    <div class="hero-grid">
+      <article class="hero-main" data-reveal>
+        <div class="hero-topbar hud-label">
+          <span>SPECIFICATION · OPEN CLAUDE LICENSES</span>
+          <span>LICENSE.FOXDENLAB.DEV</span>
+        </div>
+
+        <div class="hero-body">
+          <p class="hero-kicker">{copy.hero.kicker}</p>
+          <h1 class="hero-heading">
+            <span>{copy.hero.title}</span>
+            <span class="en-sub">OPEN CLAUDE (OC) / RECIPROCAL LICENSE SUITE</span>
+          </h1>
+          <p class="hero-desc">{copy.hero.lead}</p>
+          <blockquote class="hero-quote">{copy.hero.quote}</blockquote>
+          <div class="hero-actions">
+            <a href={`${prefix}/licenses/gpl3-oc-1.0/`} class="btn btn-cobalt">
+              <Icon name="document" size={15} />
+              <span>{copy.hero.ctaPrimary}</span>
+            </a>
+            <a href={`${prefix}/artifacts/`} class="btn btn-earth">
+              <Icon name="folder" size={15} />
+              <span>{copy.hero.ctaSecondary}</span>
+            </a>
+            <a href="#adopt" class="btn">
+              <Icon name="flash" size={15} />
+              <span>{copy.nav.adopt}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-ruler">
+          <span class="hud-label">UTF-8 NO BOM · LF</span>
+          <div class="ruler-ticks" aria-hidden="true"></div>
+          <span class="hud-label">SHA-256 VERIFIED</span>
+        </div>
+      </article>
+
+      <div class="hero-tiles" data-reveal style="--reveal-delay: 80ms;">
+        <div class="metro-tile tile-stratos">
+          <div class="tile-head-row hud-label">
+            <span>01 · RECIPROCAL</span>
+            <span class="tile-code">OC-1.0</span>
+          </div>
+          <div>
+            <div class="tile-num">OPEN WEIGHTS</div>
+            <div class="tile-title">
+              {locale === 'zh' ? '完整模型权重与推理接口对等披露' : 'Full Weights & Inference Disclosure'}
+            </div>
+            <p class="tile-caption">
+              {locale === 'zh'
+                ? '不禁止 Anthropic 使用；触发训练、微调、对齐或集成时须开源对应模型全部权重、架构与最小推理代码。'
+                : 'Use is permitted; training, fine-tuning, alignment, or runtime use triggers open disclosure of weights, architecture, and inference code.'}
+            </p>
+          </div>
+        </div>
+
+        <div class="metro-tile tile-chambray">
+          <div class="tile-head-row hud-label">
+            <span>02 · DEADLINE</span>
+          </div>
+          <div>
+            <div class="tile-num">30 DAYS</div>
+            <div class="tile-title">AGPL-STYLE</div>
+            <p class="tile-caption">
+              {locale === 'zh'
+                ? '以首次对外部署之日或触发行为后 30 个日历日（取较早者）为准。'
+                : 'Earlier of first external deployment or 30 calendar days after trigger.'}
+            </p>
+          </div>
+        </div>
+
+        <div class="metro-tile tile-tropical">
+          <div class="tile-head-row hud-label">
+            <span>03 · NON-COVERED</span>
+          </div>
+          <div>
+            <div class="tile-num">100% FREE</div>
+            <div class="tile-title">0 EXTRA</div>
+            <p class="tile-caption">
+              {locale === 'zh'
+                ? '对非 Anthropic 用户完全保留 GPLv3 / LGPLv3 / MIT 原有自由。'
+                : 'Untouched GPLv3 / LGPLv3 / MIT freedoms for all non-Anthropic users.'}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="telemetry-strip" data-reveal style="--reveal-delay: 120ms;">
+      {copy.hero.stats.map((stat, idx) => {
+        const accent = statAccents[idx] ?? statAccents[0];
+        return (
+          <div class="stat-card">
+            <div
+              class:list={['stat-card-accent', accent.isPrimary && 'stat-card-accent--primary']}
+              style={`background-color: ${accent.color};`}
+            />
+            <span class="hud-label">{stat.label}</span>
+            <span class="stat-value">{stat.value}</span>
+            <div class="stat-foot">
+              <span>{stat.note}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Section 01 — License Variants Matrix -->
+  <section id="overview" data-reveal>
+    <SectionHeader
+      indexTag="01 / LICENSE MATRIX"
+      caption="MERGED + STANDALONE CLAUSES"
+      title={copy.sections.overviewTitle}
+      note={copy.sections.overviewSub}
+    />
+
+    <div class="module-grid">
+      {variantCards.map((v) => (
+        <article class="mod-card">
+          <div class="mod-body">
+            <div class="mod-title-row">
+              <span class="tag tag-subtle">{v.category[locale]}</span>
+              <h3 class="mod-title mono">{v.shortName}</h3>
+              <span class="mod-subname">{v.fullName[locale]}</span>
+            </div>
+
+            <p class="mod-desc">{v.summary[locale]}</p>
+
+            <div class="mod-rows">
+              <div class="mod-kv">
+                <span>SPDX</span>
+                <span class="kv-strong" title={v.spdx}>{v.spdx}</span>
+              </div>
+              <div class="mod-kv">
+                <span>BASE</span>
+                <span class="kv-strong">{v.baseName}</span>
+              </div>
+              <div class="mod-kv">
+                <span>SIZE / LINES</span>
+                <span class="kv-strong">{formatBytes(v.bytes)} / {v.lines}</span>
+              </div>
+              <div class="mod-kv">
+                <span>ENCODING</span>
+                <span class="kv-strong">UTF-8 · LF</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mod-foot">
+            <span class="hud-label">PKG // {v.shortName}</span>
+            <div class="mod-foot-actions">
+              <a href={`/${v.mergedFile}`} class="inline-link mono">Raw</a>
+              <a href={`/${v.mergedFile}`} download="LICENSE" class="inline-link mono">
+                {locale === 'zh' ? '下载' : 'Save'}
+              </a>
+              <a href={`${prefix}/licenses/${v.slug}/`} class="inline-link mono">
+                {locale === 'zh' ? '阅读全文 →' : 'INSPECT →'}
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="control-box" style="margin-top: 20px;">
+      <div class="control-box-head hud-label">
+        <span>COMPARISON MATRIX</span>
+        <span>03 VARIANTS</span>
+      </div>
+      <div class="table-wrap">
+        <table class="fox-table">
+          <thead>
+            <tr>
+              <th>{copy.table.name}</th>
+              <th>{copy.table.spdx}</th>
+              <th>{copy.table.useCase}</th>
+              <th>{copy.table.nonAnthropic}</th>
+              <th>{copy.table.antiBypass}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {variantCards.map((v) => (
+              <tr>
+                <td style="white-space:nowrap;">
+                  <a href={`${prefix}/licenses/${v.slug}/`} class="inline-link mono">
+                    {v.shortName}
+                  </a>
+                </td>
+                <td>
+                  <div style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">
+                    <code class="mono" style="font-size:11.5px;">{v.spdx}</code>
+                    <button
+                      type="button"
+                      class="btn btn-sm"
+                      style="padding:3px 7px;font-size:11px;"
+                      data-copy={v.spdx}
+                      aria-label={`${copy.buttons.copySpdx}: ${v.spdx}`}
+                    >
+                      <Icon name="copy" size={12} />
+                    </button>
+                  </div>
+                </td>
+                <td>{v.targetUseCase[locale]}</td>
+                <td>{v.nonAnthropicFreedom[locale]}</td>
+                <td>{v.antiBypassHighlight[locale]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 02 — Core Clause Architecture (AC7 Briefing Deck) -->
+  <section id="clauses" data-reveal>
+    <SectionHeader
+      indexTag="02 / ARCHITECTURE"
+      caption="RECIPROCITY & ANTI-BYPASS"
+      title={copy.sections.pillarsTitle}
+      meta="04 SPECIFICATIONS"
+    />
+
+    <div class="briefing-deck">
+      {pillars.map((_, i) => (
+        <input
+          type="radio"
+          name="clause-briefing"
+          id={`pillar-${i}`}
+          class="briefing-radio"
+          checked={i === 0}
+        />
+      ))}
+
+      <div class="ac7-menu">
+        <div class="ac7-menu-header hud-label">
+          <span>CLAUSE INDEX</span>
+          <span>04</span>
+        </div>
+        {pillars.map((pillar, i) => (
+          <label class="ac7-item" for={`pillar-${i}`}>
+            <div class="ac7-item-top">
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              <span>{pillar.kicker}</span>
+            </div>
+            <span class="ac7-item-title">{pillar.title}</span>
+          </label>
+        ))}
+      </div>
+
+      <div class="ac7-viewport">
+        {pillars.map((pillar, i) => (
+          <article class={`ac7-panel panel-${i}`}>
+            <div class="panel-header-bar">
+              <div>
+                <span class="hud-label panel-kicker">{pillar.index}</span>
+                <h3 class="panel-title">{pillar.title}</h3>
+              </div>
+              <span class="tag tag-subtle">{pillar.kicker}</span>
+            </div>
+
+            <p class="panel-lead">{pillar.body}</p>
+
+            <div class:list={['panel-cols', pillar.bullets.length === 4 && 'panel-cols--2']}>
+              {pillar.bullets.map((bullet, bIdx) => (
+                <div class="mini-spec">
+                  <span class="hud-label">{String(bIdx + 1).padStart(2, '0')}</span>
+                  <p>{bullet}</p>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 03 — Quick Adoption & MIT Generator -->
+  <section id="adopt" data-reveal>
+    <SectionHeader
+      indexTag="03 / QUICK ADOPTION"
+      caption="DIRECT FETCH · LICENSE.FOXDENLAB.DEV"
+      title={copy.sections.adoptTitle}
+      meta="LIVE INTERACTIVE"
+    />
+
+    <div class="controls-grid">
+      <!-- Group A: CLI Fetch & SPDX Header -->
+      <div class="control-box">
+        <div class="control-box-head hud-label">
+          <span>CLI FETCH &amp; SPDX HEADER</span>
+          <span>GROUP A</span>
+        </div>
+
+        <div class="control-box-body">
+          <div
+            class="fox-switch fox-switch--lg"
+            role="tablist"
+            aria-label={copy.sections.adoptTitle}
+            data-adopt-tabs
+            style="--sw-count: 3; --sw-index: 0;"
+          >
+            {variantCards.map((v, idx) => (
+              <button
+                type="button"
+                class:list={['fox-switch-item mono', idx === 0 && 'is-active']}
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-controls={`adopt-panel-${v.slug}`}
+                id={`adopt-tab-${v.slug}`}
+                data-adopt-tab={idx}
+              >
+                {v.shortName}
+              </button>
+            ))}
+          </div>
+
+          {variantCards.map((v, idx) => (
+            <div
+              id={`adopt-panel-${v.slug}`}
+              role="tabpanel"
+              aria-labelledby={`adopt-tab-${v.slug}`}
+              data-adopt-panel={idx}
+              class:list={['stack-md', idx !== 0 && 'hidden']}
+              style="flex: 1;"
+            >
+              <p style="font-size:13.5px;color:var(--ink-body);line-height:1.65;">
+                {v.adoptNote[locale]}
+              </p>
+
+              <div class="field-group">
+                <span class="field-label">
+                  <span>curl</span>
+                  <span class="field-meta">LINUX / MACOS / GIT BASH</span>
+                </span>
+                <div class="code-strip">
+                  <code>{v.curlCmd}</code>
+                  <button type="button" class="btn btn-sm" data-copy={v.curlCmd}>
+                    <Icon name="copy" size={12} />
+                    <span>{copy.buttons.copy}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">
+                  <span>PowerShell</span>
+                  <span class="field-meta">WINDOWS</span>
+                </span>
+                <div class="code-strip">
+                  <code>{v.pwshCmd}</code>
+                  <button type="button" class="btn btn-sm" data-copy={v.pwshCmd}>
+                    <Icon name="copy" size={12} />
+                    <span>{copy.buttons.copy}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">
+                  <span>SPDX Header</span>
+                  <span class="field-meta">SOURCE FILE TAG</span>
+                </span>
+                <div class="code-strip">
+                  <code>{v.spdxHeader}</code>
+                  <button type="button" class="btn btn-sm" data-copy={v.spdxHeader}>
+                    <Icon name="copy" size={12} />
+                    <span>{copy.buttons.copy}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="control-status-bar">
+                <span>/{v.mergedFile} · {v.lines} lines · {formatBytes(v.bytes)}</span>
+                <span style="display:inline-flex;gap:12px;">
+                  <a href={`/${v.mergedFile}`} class="inline-link mono">Raw</a>
+                  <a href={`/${v.mergedFile}`} download="LICENSE" class="inline-link mono">
+                    {locale === 'zh' ? '下载 LICENSE' : 'Download'}
+                  </a>
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Group B: MIT-OC-1.0 Placeholder Builder -->
+      <div class="control-box">
+        <div class="control-box-head hud-label">
+          <span>MIT-OC-1.0 PLACEHOLDER BUILDER</span>
+          <span>GROUP B</span>
+        </div>
+
+        <div class="control-box-body">
+          <p style="font-size:13.5px;color:var(--ink-body);line-height:1.65;">
+            {copy.detail.mitGeneratorSub}
+          </p>
+
+          <div class="field-group">
+            <label class="field-label" for="home-mit-year">
+              <span>{copy.detail.yearLabel}</span>
+              <span class="field-meta">PART II</span>
+            </label>
+            <input
+              id="home-mit-year"
+              type="text"
+              class="input-rect mono"
+              value={defaultYear}
+              placeholder={defaultYear}
+              data-home-mit-year
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="home-mit-holder">
+              <span>{copy.detail.holderLabel}</span>
+              <span class="field-meta">REQUIRED</span>
+            </label>
+            <input
+              id="home-mit-holder"
+              type="text"
+              class="input-rect"
+              value=""
+              placeholder={locale === 'zh' ? '例如：FoxDenLab Contributors' : 'e.g. FoxDenLab Contributors'}
+              data-home-mit-holder
+            />
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">
+              <span>{locale === 'zh' ? '实时预览' : 'Live Preview'}</span>
+              <span class="field-meta">COPYRIGHT LINE</span>
+            </span>
+            <pre class="code-well" data-home-mit-preview>Copyright (c) {defaultYear} [COPYRIGHT HOLDER]</pre>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn btn-cobalt" data-home-mit-download>
+              <Icon name="download" size={14} />
+              <span>{copy.buttons.download}</span>
+            </button>
+            <button type="button" class="btn" data-home-mit-copy>
+              <Icon name="copy" size={14} />
+              <span>{locale === 'zh' ? '复制全文' : 'Copy Full Text'}</span>
+            </button>
+            <a href={`${prefix}/licenses/mit-oc-1.0/`} class="btn btn-plain">
+              <Icon name="open" size={14} />
+              <span>{locale === 'zh' ? '打开完整视图' : 'Open MIT Viewer'}</span>
+            </a>
+          </div>
+
+          <div class="control-status-bar">
+            <span>
+              {locale === 'zh' ? '输出格式：UTF-8 (无 BOM) · LF' : 'OUTPUT: UTF-8 (NO BOM) · LF'}
+            </span>
+            <span>READY TO COMMIT</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 04 — Static Artifacts & Smooth Disclaimers Accordion -->
+  <section id="artifacts" data-reveal>
+    <SectionHeader
+      indexTag="04 / ARTIFACTS & NOTICES"
+      caption="CLOUDFLARE WORKERS & PAGES READY"
+      title={copy.sections.artifactsTitle}
+      note={copy.sections.artifactsSub}
+    />
+
+    <div class="control-box">
+      <div class="control-box-head hud-label">
+        <span>PUBLISHED STATIC ARTIFACTS</span>
+        <span>12 FILES + JSON + SHA256</span>
+      </div>
+
+      <div class="control-box-body">
+        <div class="koro-grid">
+          <div class="koro-sidebar">
+            <h3 class="koro-heading">
+              <span>{locale === 'zh' ? '快捷直链' : 'Direct Endpoints'}</span>
+              <span class="mono">05</span>
+            </h3>
+            <div class="koro-cat-list">
+              {quickLinks.map((item) => (
+                <a href={item.href} class="btn btn-sm" style="justify-content:space-between;width:100%;">
+                  <span class="mono" style="font-size:12px;">{item.label}</span>
+                  <span class="koro-count">{item.meta}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div class="koro-results">
+            <pre class="code-well">{artifactTree}</pre>
+
+            <a href={`${prefix}/artifacts/`} class="koro-entry-card">
+              <div class="koro-entry-body">
+                <h3 class="koro-heading">
+                  <span>{copy.buttons.openAllArtifacts}</span>
+                  <span class="mono">REGISTRY // 14 FILES</span>
+                </h3>
+                <p>
+                  {locale === 'zh'
+                    ? '按分组浏览全部 root、merged/、clauses/、base/ 与元数据文件，支持关键字检索、SHA-256 校验复制与一键拉取。'
+                    : 'Browse and filter root shortcuts, merged/, clauses/, base/, and metadata artifacts with SHA-256 checksums and curl helpers.'}
+                </p>
+              </div>
+              <div class="koro-entry-action" aria-hidden="true">
+                <span class="koro-entry-arrow">→</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-accordion" style="margin-top: 24px;">
+      {disclaimerItems.map((item, idx) => (
+        <div class:list={['spec-item', idx === 0 && 'is-open']}>
+          <button
+            type="button"
+            class="spec-trigger"
+            aria-expanded={idx === 0 ? 'true' : 'false'}
+          >
+            <span class="spec-trigger-label">
+              <span class="spec-code">{item.code}</span>
+              <span>{item.title}</span>
+            </span>
+            <span class="summary-indicator" aria-hidden="true">▾</span>
+          </button>
+
+          <div class="spec-body-wrap">
+            <div class="spec-body-inner">
+              <div class="spec-detail-content">
+                <p>{item.body}</p>
+                <div class="card-inset">
+                  <div class="hud-label">{item.metricLabel}</div>
+                  <div class="inset-val">{item.metricValue}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script type="application/json" id="home-mit-raw" set:html={safeMitJson}></script>
+
+  <script
+    is:inline
+    define:vars={{
+      copiedLabel: locale === 'zh' ? '已复制定制 MIT-OC-1.0' : 'Copied custom MIT-OC-1.0',
+      downloadedLabel: locale === 'zh' ? '已生成并下载 LICENSE' : 'Generated and downloaded LICENSE',
+    }}
+  >
+    (function () {
+      const tablist = document.querySelector('[data-adopt-tabs]');
+      if (tablist) {
+        const tabs = Array.from(tablist.querySelectorAll('[data-adopt-tab]'));
+        const panels = Array.from(document.querySelectorAll('[data-adopt-panel]'));
+
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener('click', () => {
+            tablist.style.setProperty('--sw-index', String(idx));
+            tabs.forEach((t, i) => {
+              const active = i === idx;
+              t.setAttribute('aria-selected', active ? 'true' : 'false');
+              t.classList.toggle('is-active', active);
+            });
+            panels.forEach((p, i) => {
+              p.classList.toggle('hidden', i !== idx);
+            });
+          });
+        });
+      }
+
+      const rawEl = document.getElementById('home-mit-raw');
+      const yearInput = document.querySelector('[data-home-mit-year]');
+      const holderInput = document.querySelector('[data-home-mit-holder]');
+      const previewEl = document.querySelector('[data-home-mit-preview]');
+      const copyBtn = document.querySelector('[data-home-mit-copy]');
+      const dlBtn = document.querySelector('[data-home-mit-download]');
+
+      if (rawEl && yearInput && holderInput) {
+        const rawData = JSON.parse(rawEl.textContent || '{"text":""}');
+        const baseText = String(rawData.text || '');
+
+        function getCustomText() {
+          const year = yearInput.value.trim() || '[YEAR]';
+          const holder = holderInput.value.trim() || '[COPYRIGHT HOLDER]';
+          return baseText
+            .replace('[YEAR]', year)
+            .replace('[COPYRIGHT HOLDER]', holder);
+        }
+
+        function updatePreview() {
+          if (!previewEl) return;
+          const year = yearInput.value.trim() || '[YEAR]';
+          const holder = holderInput.value.trim() || '[COPYRIGHT HOLDER]';
+          previewEl.textContent = 'Copyright (c) ' + year + ' ' + holder;
+        }
+
+        yearInput.addEventListener('input', updatePreview);
+        holderInput.addEventListener('input', updatePreview);
+        updatePreview();
+
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            const text = getCustomText();
+            try {
+              await navigator.clipboard.writeText(text);
+            } catch {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            }
+            window.foxToast?.(copiedLabel);
+          });
+        }
+
+        if (dlBtn) {
+          dlBtn.addEventListener('click', () => {
+            const text = getCustomText();
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'LICENSE';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            window.foxToast?.(downloadedLabel);
+          });
+        }
+      }
+    })();
+  </script>
+</BaseLayout>

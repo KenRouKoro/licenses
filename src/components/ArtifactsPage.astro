@@ -1,0 +1,372 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from './SectionHeader.astro';
+import Icon from './Icon.astro';
+import {
+  ARTIFACTS,
+  META_FILES,
+  SITE_URL,
+  UI_COPY,
+  formatBytes,
+  type Locale,
+} from '../data/licenses';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = UI_COPY[locale];
+const prefix = locale === 'zh' ? '' : '/en';
+const altPrefix = locale === 'zh' ? '/en' : '';
+const canonicalPath = `${prefix}/artifacts/`;
+const altPath = `${altPrefix}/artifacts/`;
+
+interface RegistryRow {
+  group: 'shortcut' | 'merged' | 'clauses' | 'base' | 'meta';
+  groupLabel: string;
+  filename: string;
+  path: string;
+  identifier: string;
+  lines: number;
+  bytes: number;
+  sha256: string;
+  searchKey: string;
+  curlCmd: string;
+  saveLabel: string;
+}
+
+const groupLabels: Record<RegistryRow['group'], string> = {
+  shortcut: 'Root',
+  merged: 'merged/',
+  clauses: 'clauses/',
+  base: 'base/',
+  meta: 'Metadata',
+};
+
+const artifactRows: RegistryRow[] = ARTIFACTS.map((item) => {
+  const group = item.group as RegistryRow['group'];
+  return {
+    group,
+    groupLabel: groupLabels[group],
+    filename: item.filename,
+    path: item.path,
+    identifier: item.spdx,
+    lines: item.lines,
+    bytes: item.bytes,
+    sha256: item.sha256,
+    searchKey: `${item.filename} ${item.path} ${item.spdx} ${item.variant ?? ''} ${group}`.toLowerCase(),
+    curlCmd: `curl -fsSL ${SITE_URL}${item.path} -o ${item.filename}`,
+    saveLabel: '.txt',
+  };
+});
+
+const metaRows: RegistryRow[] = [
+  {
+    group: 'meta',
+    groupLabel: groupLabels.meta,
+    filename: 'licenses.json',
+    path: META_FILES.catalog.path,
+    identifier: locale === 'zh' ? 'JSON 索引与 SHA-256 元数据' : 'JSON catalog & SHA-256 metadata',
+    lines: META_FILES.catalog.lines,
+    bytes: META_FILES.catalog.bytes,
+    sha256: META_FILES.catalog.sha256,
+    searchKey: `licenses.json ${META_FILES.catalog.path} json catalog metadata sha256`.toLowerCase(),
+    curlCmd: `curl -fsSL ${SITE_URL}${META_FILES.catalog.path} -o licenses.json`,
+    saveLabel: locale === 'zh' ? '下载' : 'Save',
+  },
+  {
+    group: 'meta',
+    groupLabel: groupLabels.meta,
+    filename: 'SHA256SUMS.txt',
+    path: META_FILES.checksums.path,
+    identifier: locale === 'zh' ? 'SHA-256 校验清单' : 'SHA-256 checksum manifest',
+    lines: META_FILES.checksums.lines,
+    bytes: META_FILES.checksums.bytes,
+    sha256: META_FILES.checksums.sha256,
+    searchKey: `sha256sums.txt ${META_FILES.checksums.path} checksum manifest sha256`.toLowerCase(),
+    curlCmd: `curl -fsSL ${SITE_URL}${META_FILES.checksums.path} -o SHA256SUMS.txt`,
+    saveLabel: locale === 'zh' ? '下载' : 'Save',
+  },
+];
+
+const allRows: RegistryRow[] = [...artifactRows, ...metaRows];
+
+const categories = [
+  { id: 'all', label: locale === 'zh' ? '全部产物' : 'All', count: allRows.length },
+  { id: 'shortcut', label: locale === 'zh' ? '根路径快捷直链' : 'Root Shortcuts', count: allRows.filter((r) => r.group === 'shortcut').length },
+  { id: 'merged', label: 'merged/', count: allRows.filter((r) => r.group === 'merged').length },
+  { id: 'clauses', label: 'clauses/', count: allRows.filter((r) => r.group === 'clauses').length },
+  { id: 'base', label: 'base/', count: allRows.filter((r) => r.group === 'base').length },
+  { id: 'meta', label: locale === 'zh' ? '元数据与校验' : 'Metadata', count: allRows.filter((r) => r.group === 'meta').length },
+];
+
+const layoutTree = `dist/
+├── index.html                  # zh-CN home
+├── en/index.html               # en home
+├── artifacts/index.html        # zh-CN artifact registry
+├── en/artifacts/index.html     # en artifact registry
+├── licenses/*/index.html       # zh-CN full-text viewers
+├── en/licenses/*/index.html    # en full-text viewers
+├── GPL3-OC-1.0.txt             # Root shortcut
+├── LGPL3-OC-1.0.txt            # Root shortcut
+├── MIT-OC-1.0.txt              # Root shortcut
+├── licenses.json               # Machine-readable index
+├── SHA256SUMS.txt              # Digest manifest
+├── merged/*.txt                # Complete merged licenses
+├── clauses/*.txt               # Standalone OC clauses
+└── base/*.txt                  # Verbatim upstream base licenses`;
+
+function truncHash(hash: string): string {
+  return `${hash.slice(0, 10)}…${hash.slice(-6)}`;
+}
+---
+
+<BaseLayout
+  title={`${copy.artifactsPage.title} · ${copy.siteTitle}`}
+  description={copy.artifactsPage.sub}
+  locale={locale}
+  canonicalPath={canonicalPath}
+  altPath={altPath}
+  activeNav="artifacts"
+>
+  <!-- Group D Explorer -->
+  <section data-reveal>
+    <SectionHeader
+      indexTag="04 / REGISTRY"
+      caption="STATIC LICENSE ARTIFACTS"
+      title={copy.artifactsPage.title}
+      note={copy.artifactsPage.sub}
+      as="h1"
+    />
+
+    <div class="control-box">
+      <div class="control-box-head hud-label">
+        <span>ARTIFACT EXPLORER</span>
+        <span>GROUP D · {allRows.length} FILES</span>
+      </div>
+
+      <div class="control-box-body">
+        <div class="koro-grid">
+          <aside class="koro-sidebar" aria-label={locale === 'zh' ? '产物分类筛选' : 'Filter artifacts by category'}>
+            <div class="field-group">
+              <label class="field-label" for="artifact-filter">
+                <span>{locale === 'zh' ? '关键字搜索' : 'Filter'}</span>
+                <span class="field-meta">LIVE</span>
+              </label>
+              <input
+                id="artifact-filter"
+                type="search"
+                class="input-rect"
+                placeholder={copy.artifactsPage.filterPlaceholder}
+                aria-label={copy.artifactsPage.filterPlaceholder}
+                data-artifact-filter
+              />
+            </div>
+
+            <h2 class="koro-heading">
+              <span>{locale === 'zh' ? '目录分组' : 'Groups'}</span>
+              <span class="mono">{categories.length}</span>
+            </h2>
+
+            <div class="koro-cat-list" role="group" aria-label={locale === 'zh' ? '分类' : 'Categories'}>
+              {categories.map((cat, idx) => (
+                <button
+                  type="button"
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  data-artifact-cat={cat.id}
+                >
+                  <span>{cat.label}</span>
+                  <span class="koro-count">{cat.count}</span>
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <div class="koro-results">
+            <div class="table-wrap">
+              <table class="fox-table">
+                <thead>
+                  <tr>
+                    <th>PATH / SPDX</th>
+                    <th>{copy.detail.linesLabel} / {copy.detail.bytesLabel}</th>
+                    <th>SHA-256</th>
+                    <th>{copy.table.actions}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {allRows.map((item) => (
+                    <tr data-artifact-row data-group={item.group} data-search={item.searchKey}>
+                      <td>
+                        <div style="display:flex;flex-direction:column;gap:4px;">
+                          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <a href={item.path} class="inline-link mono" style="font-size:12.5px;white-space:nowrap;">
+                              {item.path}
+                            </a>
+                            <span class="tag tag-subtle">{item.groupLabel}</span>
+                          </div>
+                          <span class={item.group === 'meta' ? '' : 'mono'} style="font-size:11px;color:var(--ink-muted);word-break:break-word;">
+                            {item.identifier}
+                          </span>
+                        </div>
+                      </td>
+                      <td class="mono" style="font-size:11.5px;white-space:nowrap;">
+                        {item.lines} / {formatBytes(item.bytes)}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          class="btn btn-sm mono"
+                          data-copy={item.sha256}
+                          title={item.sha256}
+                          aria-label={`Copy SHA-256 for ${item.path}`}
+                        >
+                          <span>{truncHash(item.sha256)}</span>
+                          <Icon name="copy" size={11} />
+                        </button>
+                      </td>
+                      <td>
+                        <div style="display:flex;gap:5px;flex-wrap:nowrap;">
+                          <a href={item.path} class="btn btn-sm" style="padding:4px 8px;font-size:11px;">
+                            Raw
+                          </a>
+                          <a href={item.path} download={item.filename} class="btn btn-sm" style="padding:4px 8px;font-size:11px;">
+                            {item.saveLabel}
+                          </a>
+                          <button
+                            type="button"
+                            class="btn btn-sm"
+                            style="padding:4px 8px;font-size:11px;"
+                            data-copy={item.curlCmd}
+                            aria-label={`Copy curl for ${item.path}`}
+                          >
+                            curl
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="control-status-bar">
+              <span data-artifact-count>
+                {allRows.length} / {allRows.length} {locale === 'zh' ? '个文件' : 'files'}
+              </span>
+              <span>UTF-8 NO BOM · LF · CORS ENABLED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Two-Column Grid: Layout Tree & Cloudflare Deployment -->
+  <section data-reveal style="--reveal-delay: 80ms;">
+    <div class="controls-grid">
+      <div class="control-box">
+        <div class="control-box-head hud-label">
+          <span>{copy.artifactsPage.treeTitle}</span>
+          <span>GROUP A</span>
+        </div>
+        <div class="control-box-body">
+          <pre class="code-well">{layoutTree}</pre>
+          <div class="control-status-bar">
+            <span>dist/</span>
+            <span>STATIC BUNDLE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-box">
+        <div class="control-box-head hud-label">
+          <span>{copy.artifactsPage.cfTitle}</span>
+          <span>GROUP B</span>
+        </div>
+        <div class="control-box-body">
+          <p style="font-size:14px;color:var(--ink-body);line-height:1.75;">
+            {copy.artifactsPage.cfBody}
+          </p>
+
+          <div class="field-group">
+            <span class="field-label">
+              <span>Build &amp; Deploy</span>
+              <span class="field-meta">WRANGLER CLI</span>
+            </span>
+            <div class="code-strip">
+              <code>pnpm build &amp;&amp; pnpm cf:deploy</code>
+              <button type="button" class="btn btn-sm" data-copy="pnpm build && pnpm cf:deploy">
+                <Icon name="copy" size={12} />
+                <span>{copy.buttons.copy}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mini-spec">
+            <span class="hud-label">CLOUDFLARE STATIC ASSETS</span>
+            <p>
+              {locale === 'zh'
+                ? '使用 wrangler.jsonc 配置 assets.directory = "./dist"，无需任何运行时后端函数，全球边缘节点直接分发。'
+                : 'Configured via wrangler.jsonc with assets.directory = "./dist" — pure static assets served globally from edge nodes.'}
+            </p>
+          </div>
+
+          <div class="control-status-bar">
+            <span>wrangler.jsonc</span>
+            <span>LICENSE.FOXDENLAB.DEV</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script
+    is:inline
+    define:vars={{
+      totalFiles: allRows.length,
+      unitLabel: locale === 'zh' ? '个文件' : 'files',
+    }}
+  >
+    (function () {
+      const input = document.querySelector('[data-artifact-filter]');
+      const countEl = document.querySelector('[data-artifact-count]');
+      const catButtons = Array.from(document.querySelectorAll('[data-artifact-cat]'));
+      const rows = Array.from(document.querySelectorAll('[data-artifact-row]'));
+      let activeCat = 'all';
+
+      function applyFilters() {
+        const q = input ? input.value.trim().toLowerCase() : '';
+        let visible = 0;
+
+        rows.forEach((row) => {
+          const group = row.getAttribute('data-group') || '';
+          const hay = (row.getAttribute('data-search') || '').toLowerCase();
+          const catMatch = activeCat === 'all' || group === activeCat;
+          const queryMatch = !q || hay.includes(q);
+          const show = catMatch && queryMatch;
+          row.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+
+        if (countEl) {
+          countEl.textContent = visible + ' / ' + totalFiles + ' ' + unitLabel;
+        }
+      }
+
+      if (input) {
+        input.addEventListener('input', applyFilters);
+      }
+
+      catButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.getAttribute('data-artifact-cat') || 'all';
+          catButtons.forEach((b) => {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,108 @@
+---
+import { UI_COPY, type Locale } from '../data/licenses';
+
+export interface Props {
+  locale: Locale;
+  activeNav?: 'overview' | 'licenses' | 'artifacts' | 'adopt';
+  altPath: string;
+}
+
+const { locale, activeNav, altPath } = Astro.props;
+const copy = UI_COPY[locale];
+
+const homeHref = locale === 'zh' ? '/' : '/en/';
+const licensesHref = locale === 'zh' ? '/licenses/gpl3-oc-1.0/' : '/en/licenses/gpl3-oc-1.0/';
+const adoptHref = locale === 'zh' ? '/#adopt' : '/en/#adopt';
+const artifactsHref = locale === 'zh' ? '/artifacts/' : '/en/artifacts/';
+
+const currentPath = Astro.url.pathname;
+const zhHref = locale === 'zh' ? currentPath : altPath;
+const enHref = locale === 'en' ? currentPath : altPath;
+
+const surfaceOptions =
+  locale === 'zh'
+    ? [
+        { id: 'cloud', label: '云白' },
+        { id: 'mist', label: '冰川' },
+        { id: 'dark', label: '暗夜' },
+      ]
+    : [
+        { id: 'cloud', label: 'Cloud' },
+        { id: 'mist', label: 'Mist' },
+        { id: 'dark', label: 'Dark' },
+      ];
+---
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href={homeHref} class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-title">FOXDEN.LIC</span>
+      <span class="brand-sub">license.foxdenlab.dev</span>
+    </a>
+
+    <nav class="topnav" aria-label={locale === 'zh' ? '主导航' : 'Primary navigation'}>
+      <a href={homeHref} class:list={['topnav-link', activeNav === 'overview' && 'is-active']}>
+        <span class="nav-num">01</span>
+        {copy.nav.overview}
+      </a>
+      <a href={licensesHref} class:list={['topnav-link', activeNav === 'licenses' && 'is-active']}>
+        <span class="nav-num">02</span>
+        {copy.nav.licenses}
+      </a>
+      <a href={adoptHref} class:list={['topnav-link', activeNav === 'adopt' && 'is-active']}>
+        <span class="nav-num">03</span>
+        {copy.nav.adopt}
+      </a>
+      <a href={artifactsHref} class:list={['topnav-link', activeNav === 'artifacts' && 'is-active']}>
+        <span class="nav-num">04</span>
+        {copy.nav.artifacts}
+      </a>
+    </nav>
+
+    <div class="topbar-controls">
+      <div
+        class="fox-switch"
+        style="--sw-count: 3; --sw-index: 0;"
+        data-surface-switch
+        role="group"
+        aria-label={locale === 'zh' ? '表面主题切换' : 'Surface switcher'}
+      >
+        {surfaceOptions.map((opt) => (
+          <button
+            type="button"
+            class="fox-switch-item"
+            data-surface-set={opt.id}
+            aria-pressed={opt.id === 'cloud' ? 'true' : 'false'}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        class="fox-switch"
+        style={`--sw-count: 2; --sw-index: ${locale === 'zh' ? 0 : 1};`}
+        role="group"
+        aria-label={locale === 'zh' ? '语言切换' : 'Language switcher'}
+      >
+        <a
+          href={zhHref}
+          hreflang="zh-CN"
+          class:list={['fox-switch-item', locale === 'zh' && 'is-active']}
+          aria-selected={locale === 'zh' ? 'true' : 'false'}
+        >
+          中文
+        </a>
+        <a
+          href={enHref}
+          hreflang="en"
+          class:list={['fox-switch-item', locale === 'en' && 'is-active']}
+          aria-selected={locale === 'en' ? 'true' : 'false'}
+        >
+          EN
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

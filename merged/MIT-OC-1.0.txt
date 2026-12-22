@@ -8,9 +8,11 @@ PART I: OPEN CLAUDE RECIPROCAL MODEL DISCLOSURE CLAUSE (OC-1.0-MIT)
 
 Notice of Lineage and Non-Endorsement:
 This license ("this License") incorporates the verbatim text of the MIT License
-("MIT", included as Part II) as its baseline terms, supplemented and modified as
-to any Covered AI Party by this Part I ("the Open Claude Clause"). This License
-is NOT the standard MIT License and is NOT an OSI-approved Open Source license.
+("MIT", included as Part II) as its baseline terms, supplemented and modified by this Part I ("the Open Claude Clause"), including
+mandatory retention and anti-stripping conditions binding on all licensees and
+recipients and reciprocal model disclosure obligations binding on any Covered AI
+Party. This License is NOT the standard MIT License and is NOT an OSI-approved
+Open Source license.
 
 Preamble:
 Permissive licensing empowers developers everywhere to build, modify, and ship
@@ -118,26 +120,39 @@ without research restrictions.
 3. Mandatory Flow-Down and Sublicensing Limitation.
 
   3.1 Non-Removability and Flow-Down. This Part I defines the scope of the
-  license grant and constitutes an essential condition precedent for Covered AI
-  Parties. The copyright notice, the permission notice in Part II, and this
-  Part I must be included in all copies or substantial portions of the Work.
-  Every redistribution, sublicense, derivative work, dataset, benchmark, or
-  weight derived from the Work must remain subject to this Part I.
+  license grant and constitutes an essential condition precedent for all
+  licensees and recipients (whether or not a Covered AI Party). The copyright
+  notice, the permission notice in Part II, and this Part I must be included in
+  all copies or substantial portions of the Work. Every redistribution,
+  sublicense, derivative work, dataset, benchmark, or weight derived from the
+  Work must remain subject to this Part I.
 
   3.2 Limitation on Sublicensing. Although Part II permits sublicensing by
   non-Covered Parties, no party may sublicense, relicense, or otherwise transfer
-  the Work (or any derivative work thereof) to a Covered AI Party free of this
-  Part I. Any purported removal of this Part I or purported license or
-  sublicense to a Covered AI Party without this Part I is void.
+  the Work (or any derivative work thereof) to any person or entity free of this
+  Part I. Any purported removal, waiver, or obscuring of this Part I, or any
+  purported license, sublicense, or transfer of the Work (or any derivative work
+  thereof) to any person or entity without this Part I intact, is void.
 
 4. Automatic Termination and Express TDM Opt-Out.
 
-  4.1 Automatic Termination. Any failure by a Covered AI Party to strictly
-  comply with Section 2 automatically and immediately terminates all rights and
-  permissions granted to that Covered AI Party under this License, unless and
-  until the Covered AI Party completes and maintains full public disclosure of
-  the Corresponding Model Source as required by Section 2.2, or receives an
-  express written waiver from the copyright holder.
+  4.1 Automatic Termination.
+    (a) Covered AI Parties: Any failure by a Covered AI Party to strictly comply
+        with Section 2 automatically and immediately terminates all rights and
+        permissions granted to that Covered AI Party under this License, unless
+        and until the Covered AI Party completes and maintains full public
+        disclosure of the Corresponding Model Source as required by Section 2.2,
+        or receives an express written waiver from all applicable copyright
+        holders.
+    (b) Non-Covered Parties Stripping Part I: Any failure by any person or
+        entity (whether or not a Covered AI Party) to strictly comply with
+        Section 3 automatically and immediately terminates all rights and
+        permissions granted to that non-compliant party under this License,
+        unless reinstated by an express written waiver from all applicable
+        copyright holders. Termination under this subsection (b) does not
+        terminate the licenses of downstream recipients who received copies
+        strictly subject to this entire License (including this Part I intact)
+        and remain in full compliance with it.
 
   4.2 Reservation of Rights and TDM Opt-Out. Absent full and continuous
   compliance with Section 2, no license, permission, or right of any kind under
@@ -154,14 +169,27 @@ without research restrictions.
   all permissive rights of the baseline MIT License in Part II (including
   commercial use, proprietary integration, modification, distribution, and
   sublicensing) apply in full without additional obligation beyond preserving
-  this Part I under Section 3.
+  this Part I and complying with Section 3.
 
-6. Order of Precedence.
+6. Order of Precedence and No Severance.
 
-  In the event of any conflict or inconsistency between this Part I (the Open
-  Claude Clause) and Part II (the verbatim MIT License text), this Part I
-  controls and supersedes Part II to the extent necessary to give full effect to
-  the Reciprocal Model Disclosure Condition.
+  6.1 Order of Precedence. In the event of any conflict or inconsistency between
+  this Part I (the Open Claude Clause) and Part II (the verbatim MIT License
+  text), this Part I controls and supersedes Part II to the extent necessary to
+  give full effect to this Part I (including Sections 2, 3, and 4).
+
+  6.2 No Severance into Standalone Baseline License. This Part I and Part II
+  form an indivisible, integrated license grant. If any court or tribunal of
+  competent jurisdiction holds any provision of this Part I (including any
+  disclosure condition or anti-stripping limitation) invalid, illegal, or
+  unenforceable, that holding shall NOT be construed to sever this Part I and
+  leave Part II (unmodified MIT License) standing as a standalone license for
+  any Covered AI Party. In that event, all rights and permissions granted to any
+  Covered AI Party under this License (including Part II) automatically cease
+  and are void ab initio unless and until expressly authorized in writing by
+  all applicable copyright holders; this License shall otherwise remain in
+  effect for non-Covered Parties subject to Section 3 to the maximum extent
+  permitted by law.
 
 ================================================================================
 PART II: MIT LICENSE (VERBATIM BASELINE TEXT)
