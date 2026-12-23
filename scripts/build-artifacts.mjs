@@ -49,10 +49,12 @@ function statsOf(text) {
 const gplBase = readNormalized(path.join(baseDir, 'GPL-3.0.txt'));
 const lgplBase = readNormalized(path.join(baseDir, 'LGPL-3.0.txt'));
 const mitBase = readNormalized(path.join(baseDir, 'MIT.txt'));
+const apacheBase = readNormalized(path.join(baseDir, 'Apache-2.0.txt'));
 
 const gplClause = readNormalized(path.join(clausesDir, 'OC-1.0-GPL3.txt'));
 const lgplClause = readNormalized(path.join(clausesDir, 'OC-1.0-LGPL3.txt'));
 const mitClause = readNormalized(path.join(clausesDir, 'OC-1.0-MIT.txt'));
+const apacheClause = readNormalized(path.join(clausesDir, 'OC-1.0-Apache2.0.txt'));
 
 // 2. Rebuild merged/ outputs identically to scripts/build.ps1 (UTF-8 no BOM, LF)
 const gplMerged = [
@@ -60,6 +62,7 @@ const gplMerged = [
   '',
   SEP,
   'PART II: GNU GENERAL PUBLIC LICENSE, VERSION 3 (VERBATIM BASELINE TEXT)',
+  '[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; DO NOT COPY APPENDIX BELOW]',
   SEP,
   '',
   gplBase,
@@ -70,12 +73,14 @@ const lgplMerged = [
   '',
   SEP,
   'PART II: GNU LESSER GENERAL PUBLIC LICENSE, VERSION 3 (VERBATIM BASELINE TEXT)',
+  '[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I]',
   SEP,
   '',
   lgplBase,
   '',
   SEP,
   'PART III: GNU GENERAL PUBLIC LICENSE, VERSION 3 (INCORPORATED BY LGPLv3)',
+  '[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; DO NOT COPY APPENDIX BELOW]',
   SEP,
   '',
   gplBase,
@@ -86,33 +91,48 @@ const mitMerged = [
   '',
   SEP,
   'PART II: MIT LICENSE (VERBATIM BASELINE TEXT)',
+  '[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; REPLACE [YEAR] AND [COPYRIGHT HOLDER]]',
   SEP,
   '',
   mitBase,
+].join('\n');
+
+const apacheMerged = [
+  apacheClause,
+  '',
+  SEP,
+  'PART II: APACHE LICENSE, VERSION 2.0 (VERBATIM BASELINE TEXT)',
+  '[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; DO NOT COPY APPENDIX BELOW]',
+  SEP,
+  '',
+  apacheBase,
 ].join('\n');
 
 const mergedTexts = {
   'GPL3-OC-1.0.txt': writeUtf8Lf(path.join(mergedDir, 'GPL3-OC-1.0.txt'), gplMerged),
   'LGPL3-OC-1.0.txt': writeUtf8Lf(path.join(mergedDir, 'LGPL3-OC-1.0.txt'), lgplMerged),
   'MIT-OC-1.0.txt': writeUtf8Lf(path.join(mergedDir, 'MIT-OC-1.0.txt'), mitMerged),
+  'Apache2.0-OC-1.0.txt': writeUtf8Lf(path.join(mergedDir, 'Apache2.0-OC-1.0.txt'), apacheMerged),
 };
 
 const clauseTexts = {
   'OC-1.0-GPL3.txt': `${gplClause}\n`,
   'OC-1.0-LGPL3.txt': `${lgplClause}\n`,
   'OC-1.0-MIT.txt': `${mitClause}\n`,
+  'OC-1.0-Apache2.0.txt': `${apacheClause}\n`,
 };
 
 const baseTexts = {
   'GPL-3.0.txt': `${gplBase}\n`,
   'LGPL-3.0.txt': `${lgplBase}\n`,
   'MIT.txt': `${mitBase}\n`,
+  'Apache-2.0.txt': `${apacheBase}\n`,
 };
 
 // 3. Publish static artifacts into public/ for Astro & Cloudflare Workers/Pages
 const artifactRecords = [];
 
-function publishArtifact({ id, group, filename, publicPath, content, spdx = null, variant = null }) {
+function publishArtifact({ id, group, filename, publicPath, content, spdx = null, variant = null, fragment = false }) {
   const dest = path.join(publicDir, publicPath.replace(/^\//, ''));
   const written = writeUtf8Lf(dest, content);
   const meta = statsOf(written);
@@ -124,6 +144,7 @@ function publishArtifact({ id, group, filename, publicPath, content, spdx = null
     url: `${SITE}${publicPath}`,
     spdx,
     variant,
+    ...(fragment ? { fragment: true } : {}),
     ...meta,
   };
   artifactRecords.push(record);
@@ -155,6 +176,14 @@ const variantConfigs = [
     clauseFile: 'OC-1.0-MIT.txt',
     baseFile: 'MIT.txt',
   },
+  {
+    slug: 'apache2.0-oc-1.0',
+    shortName: 'Apache2.0-OC-1.0',
+    spdx: 'LicenseRef-Apache2.0-OpenClaude-1.0',
+    mergedFile: 'Apache2.0-OC-1.0.txt',
+    clauseFile: 'OC-1.0-Apache2.0.txt',
+    baseFile: 'Apache-2.0.txt',
+  },
 ];
 
 // Publish root shortcuts (e.g. /MIT-OC-1.0.txt)
@@ -183,7 +212,7 @@ for (const v of variantConfigs) {
   });
 }
 
-// Publish clauses/
+// Publish clauses/ (marked as fragment — adopt merged/ files as complete LICENSE)
 for (const v of variantConfigs) {
   publishArtifact({
     id: `clause-${v.slug}`,
@@ -193,18 +222,25 @@ for (const v of variantConfigs) {
     content: clauseTexts[v.clauseFile],
     spdx: v.spdx,
     variant: v.shortName,
+    fragment: true,
   });
 }
 
-// Publish base/
-for (const baseFile of ['GPL-3.0.txt', 'LGPL-3.0.txt', 'MIT.txt']) {
+// Publish base/ with current SPDX 3.0+ canonical identifiers
+const BASE_SPDX_MAP = {
+  'GPL-3.0.txt': 'GPL-3.0-only',
+  'LGPL-3.0.txt': 'LGPL-3.0-only',
+  'MIT.txt': 'MIT',
+  'Apache-2.0.txt': 'Apache-2.0',
+};
+for (const baseFile of ['GPL-3.0.txt', 'LGPL-3.0.txt', 'MIT.txt', 'Apache-2.0.txt']) {
   publishArtifact({
     id: `base-${baseFile.replace(/\.txt$/i, '').toLowerCase()}`,
     group: 'base',
     filename: baseFile,
     publicPath: `/base/${baseFile}`,
     content: baseTexts[baseFile],
-    spdx: baseFile.replace(/\.txt$/i, ''),
+    spdx: BASE_SPDX_MAP[baseFile],
     variant: null,
   });
 }
@@ -240,6 +276,14 @@ const publicCatalog = {
         base: base.url,
         pageZh: `${SITE}/licenses/${v.slug}/`,
         pageEn: `${SITE}/en/licenses/${v.slug}/`,
+        pages: {
+          zh: `${SITE}/licenses/${v.slug}/`,
+          en: `${SITE}/en/licenses/${v.slug}/`,
+          ja: `${SITE}/ja/licenses/${v.slug}/`,
+          ko: `${SITE}/ko/licenses/${v.slug}/`,
+          'ko-kp': `${SITE}/ko-kp/licenses/${v.slug}/`,
+          ru: `${SITE}/ru/licenses/${v.slug}/`,
+        },
       },
       merged: {
         path: merged.path,

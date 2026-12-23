@@ -1,0 +1,59 @@
+---
+import { getLocalePack, type Locale } from '../data/licenses';
+import Icon from './Icon.astro';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const pack = getLocalePack(locale);
+const c = pack.cookieConsent;
+---
+
+<aside
+  id="cookie-consent-banner"
+  class="cookie-banner"
+  role="dialog"
+  aria-live="polite"
+  aria-label={c.dialogAria}
+  aria-hidden="true"
+  hidden
+  transition:persist="cookie-banner"
+  transition:name="cookie-banner"
+  transition:animate="none"
+  data-cookie-banner
+  data-accepted-toast={c.acceptedToast}
+  data-declined-toast={c.declinedToast}
+>
+  <div class="cookie-banner-accent" aria-hidden="true"></div>
+  <div class="cookie-banner-content">
+    <div class="cookie-banner-head">
+      <span class="hud-label cookie-kicker" data-cookie-kicker>{c.kicker}</span>
+      <button
+        type="button"
+        class="cookie-close"
+        data-cookie-close
+        aria-label={c.decline}
+        title={c.decline}
+      >
+        <Icon name="close" size={16} />
+      </button>
+    </div>
+    <p class="cookie-title" data-cookie-title>{c.title}</p>
+    <p class="cookie-body" data-cookie-body>{c.body}</p>
+    <ul class="cookie-list">
+      <li><span class="cookie-dot cookie-dot--req" aria-hidden="true"></span><span data-cookie-req>{c.necessaryLabel}</span></li>
+      <li><span class="cookie-dot cookie-dot--pref" aria-hidden="true"></span><span data-cookie-pref>{c.prefsLabel}</span></li>
+    </ul>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-sm btn-cobalt" data-cookie-accept>
+        <Icon name="checkmark" size={14} />
+        <span data-cookie-accept-label>{c.accept}</span>
+      </button>
+      <button type="button" class="btn btn-sm" data-cookie-decline>
+        <span data-cookie-decline-label>{c.decline}</span>
+      </button>
+    </div>
+  </div>
+</aside>

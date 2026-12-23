@@ -1,0 +1,555 @@
+Apache 2.0 + Open Claude Clause (Apache2.0-OC-1.0)
+SPDX-License-Identifier: LicenseRef-Apache2.0-OpenClaude-1.0
+Version 1.0 (Clause Fragment — Use merged/Apache2.0-OC-1.0.txt as LICENSE)
+
+================================================================================
+PART I: OPEN CLAUDE RECIPROCAL MODEL DISCLOSURE CLAUSE (OC-1.0-Apache2.0)
+================================================================================
+
+Notice of Lineage, Non-Endorsement, and Trademarks:
+This license ("this License") incorporates the verbatim text of the Apache
+License, Version 2.0 ("Apache 2.0", included as Part II) as its baseline terms,
+supplemented, modified, and (in the event of conflict) superseded by this Part I
+("the Open Claude Clause"), including mandatory retention and anti-stripping
+conditions binding on all licensees and recipients and reciprocal model
+disclosure obligations binding on any Covered AI Party. This License is NOT the
+Apache License, Version 2.0, is NOT an OSI-approved Open Source license, and is
+NOT affiliated with or endorsed by the Apache Software Foundation. "Anthropic",
+"Claude", and "Claude Code" are trademarks of Anthropic, PBC; references herein
+are solely nominative to identify the covered entity and its products and imply
+no affiliation, sponsorship, or endorsement.
+
+Preamble:
+Permissive licensing with an explicit patent grant empowers developers and
+organizations everywhere to build, modify, and ship software with legal clarity
+and minimal friction. However, permissive commons should not operate as a
+one-way subsidy for closed commercial frontier AI systems that do not
+reciprocally share their models. Unlike exclusionary bans, this License does not
+forbid Anthropic from using this Work. Instead, it preserves Apache 2.0
+permissiveness and patent freedoms for everyone else (subject to retaining
+Part I) while requiring that if Anthropic materially incorporates this Work to
+train, align, distill, or power its models, it must share the resulting model
+weights and architecture with the public under an open license without
+additional research restrictions.
+
+1. Definitions.
+
+  1.1 "Work" means the copyrighted software, source code, libraries, scripts,
+  documentation, prose, configurations, benchmarks, datasets, and associated
+  files licensed under this License (including "Work", "Source" form, "Object"
+  form, "Derivative Works", and incorporated "Contribution" as referred to in
+  Section 1 of Part II, and any sui generis database rights where applicable),
+  together with any modifications or derivative works thereof.
+
+  1.2 "Covered AI Party" means any natural person or legal entity falling within
+  any of the following:
+    (a) Anthropic, PBC (a Delaware Public Benefit Corporation), its successors
+        and assigns, any entity that acquires all or substantially all of its
+        artificial intelligence model assets, and any entity that controls, is
+        controlled by, or is under common control with Anthropic, PBC
+        ("Affiliate", where "control" means (i) direct or indirect ownership of
+        fifty percent (50%) or more of the voting interests or outstanding
+        equity, (ii) beneficial ownership of such entity, or (iii) the direct or
+        indirect power to direct or cause the direction of its management or
+        policies, whether by contract, veto rights, or appointment of a majority
+        of the board of directors or equivalent governing body through any
+        benefit trust, voting trust, or special class of stock);
+    (b) any officer, director, employee, researcher, contractor, vendor, or
+        agent, within the scope of activities performed for, on behalf of, or at
+        the direction of Anthropic, PBC or any of its Affiliates; and
+    (c) any entity when owning, operating, or deploying a web crawler, data
+        scraper, ingestion pipeline, training or evaluation pipeline, software
+        product or service (including Claude, Claude Code, or any renamed,
+        successor, current, or future model, agent, API, or application), or
+        internal research model operated by, on behalf of, or for the benefit of
+        Anthropic, PBC or any of its Affiliates.
+
+  1.3 "Covered Model" means any artificial intelligence, machine learning,
+  neural network, or statistical model (including any foundation model, base
+  checkpoint, fine-tuned or aligned variant, distilled model, adapter/LoRA,
+  reward model, classifier, or internal research model) that is trained,
+  pre-trained, continued-trained, fine-tuned, aligned, distilled, or
+  operationally powered using the Work or any derivative work, dataset,
+  benchmark, or output derived from the Work (to the extent such dataset,
+  benchmark, or output materially incorporates or reproduces protectable
+  expression from the Work), or that incorporates, dynamically or statically
+  links to, binds to, invokes, embeds, or depends upon the Work in its training,
+  evaluation, inference, serving, or agent runtime. This includes any model
+  previously trained or built using the Work by a third party that is
+  subsequently acquired by, transferred exclusively to, or operated by a Covered
+  AI Party. For the avoidance of doubt, the separability and interface-linking
+  exclusion in the definition of "Derivative Works" in Section 1 of Part II does
+  not exclude any model from being a Covered Model.
+
+  1.4 "Corresponding Model Source" means the complete, preferred form of a
+  Covered Model for inspecting, studying, modifying, and running it without
+  proprietary restrictions, consisting of:
+    (a) Complete Model Architecture: all source code, definitions, and technical
+        specifications defining the model architecture, including network
+        topology, layer structures, attention and routing (e.g., MoE)
+        mechanisms, activation and normalization definitions, hyperparameter
+        configurations, tokenizer implementation, vocabulary files, merge rules,
+        and required input/output pre-processing and post-processing code;
+    (b) Complete Model Weights: the complete, unencrypted, unobfuscated,
+        runnable parameter and weight tensors of the Covered Model (including
+        base weights and any fine-tuned, post-trained, aligned, or adapter
+        weights) in a standard, publicly documented numerical format at both
+        master pre-quantization precision (e.g., BF16/FP16/FP32, where retained)
+        and deployed checkpoint precision (including any quantization or
+        dequantization metadata); and
+    (c) Minimal Inference and Loading Interface: reference inference code,
+        weight-loading scripts, and open-source dependency specifications
+        sufficient to enable an independent third party to load the Model
+        Weights with the Model Architecture and execute inference on commodity
+        general-purpose hardware (CPU or standard CUDA/ROCm GPU) without
+        proprietary keys, proprietary-chip-only compilers, undisclosed
+        components, NDAs, or contractual approval gates (standard neutral
+        hosting-platform abuse-prevention terms remain permitted).
+
+2. Reciprocal Model Disclosure Condition for Covered AI Parties.
+
+  Notwithstanding Sections 1, 2, 3 (excluding its patent-litigation termination
+  sentence, which remains fully enforceable), 4, and 5 (solely as to the
+  separate-agreement proviso, consistent with Sections 3.3 and 7.4) of Part II
+  (Apache 2.0), including any reference to "perpetual" or "irrevocable"
+  copyright or patent grants in Sections 2 and 3, the following mandatory terms
+  apply to every Covered AI Party:
+
+  2.1 Triggering Activities, Layering, and Safe Harbors.
+    (a) Copyright and Patent License Conditions: Any non-transient reproduction,
+        creation of a derivative work incorporating protectable expression,
+        ingestion into a training/fine-tuning/alignment/distillation corpus, or
+        runtime/operational integration of the Work (or any derivative work,
+        dataset, benchmark, or output derived therefrom) by or on behalf of a
+        Covered AI Party in connection with any Covered Model constitutes a
+        Triggering Activity conditioned on Section 2.2. This applies regardless
+        of whether the Work or Covered Model is conveyed, distributed, or
+        otherwise made available to the public, and expressly includes models
+        deployed solely over a remote network (including via API, web interface,
+        or hosted agent, analogous to Section 13 of the GNU AGPLv3) and models
+        operated or commercialized following acquisition or merger.
+    (b) Separate Contractual Covenant and Statutory Exceptions: To the extent a
+        Covered AI Party accepts this License, any non-copyright operational
+        integration not covered by subsection (a) is governed as a separate
+        contractual covenant. Nothing in this License restricts mandatory,
+        non-waivable lawful-user testing, study, or observation rights,
+        including under Article 5(3) and Article 8 of EU Directive 2009/24/EC.
+        Read-only benchmark evaluation that does not retain end-user-submitted
+        copies or modify, embed, align, distill, generate synthetic training
+        data from, or train model weights is excluded from Triggering
+        Activities.
+    (c) Ephemeral User-Initiated Inference Safe Harbor: Processing of the Work
+        in an ephemeral context window solely in response to an end user's prompt
+        (for example, via Claude or Claude Code) does NOT constitute a
+        Triggering Activity, provided the Work and resulting context are not
+        retained, logged, or used for training, fine-tuning, alignment,
+        evaluation, benchmarking, synthetic data generation, or distillation,
+        and are purged upon completion of the request.
+    (d) Discarded Pre-Training Crawls: Automated copying or ingestion that is
+        inadvertently captured and permanently purged prior to inclusion in any
+        training, fine-tuning, alignment, or distillation run within thirty (30)
+        calendar days of capture (with written attestation upon request) does
+        not trigger Section 2.2.
+
+  2.2 Mandatory Disclosure Obligation. As a strict condition precedent to any
+  right, permission, copyright license, or patent license (under Section 3 of
+  Part II) granted to a Covered AI Party under this License, the Covered AI
+  Party must:
+    (a) Public Availability: prominently publish and make available to the
+        general public, free of charge and without paywalls, non-disclosure
+        agreements, or approval gates, the complete Corresponding Model Source
+        of every Covered Model affected by any Triggering Activity, at immutable
+        publicly accessible network URLs accompanied by SHA-256 checksums;
+    (b) Disclosure Deadline: publish such Corresponding Model Source no later
+        than the earlier of:
+          (i) the date the Covered Model (or any product, API, or service
+              powered by it) is first made available to external users or over a
+              network; or
+          (ii) thirty (30) calendar days after completion of the affected
+               training run, fine-tuning run, alignment run, or checkpoint; and
+    (c) Open Licensing Without Research Restrictions: license the entire
+        Corresponding Model Source under this License, the Apache License 2.0,
+        the MIT License, OpenMDW-1.0, GNU GPLv3 (GPL-3.0-only), GNU AGPLv3
+        (AGPL-3.0-only), or an OSI-approved open source license, without any
+        additional field-of-use, anti-research, anti-training, or commercial-use
+        restrictions beyond the terms of the elected license itself.
+
+  2.3 Legal Compliance and Good-Faith Remediation Safe Harbor. If public
+  disclosure of Corresponding Model Source is strictly prohibited by mandatory
+  applicable law, export controls, national security orders, binding
+  data-protection obligations (e.g., GDPR, CCPA, PIPL), or pre-existing
+  third-party rights, a Covered AI Party may avoid breach by, within thirty (30)
+  calendar days of discovery: (i) permanently ceasing use of the Work and
+  quarantining or deleting the affected checkpoints or artifacts, and
+  (ii) publishing a compliance notice describing the legal restriction (redacted
+  only to the extent required by law) and certifying remediation.
+
+3. Mandatory Flow-Down, Sublicensing and Relicensing Limitation (Override of
+   Apache 2.0 Sections 2, 4, and 5).
+
+  3.1 Non-Removability and Flow-Down. This Part I defines the scope of the
+  copyright and patent license grants and constitutes an essential condition
+  precedent for all licensees and recipients (whether or not a Covered AI
+  Party). Except as expressly permitted for Corresponding Model Source under
+  Section 2.2(c), a complete copy of this License (including this Part I
+  intact), together with all notices required by Section 4(a)-(d) of Part II (as
+  applicable to Source or Object form respectively), must accompany all copies
+  or substantial portions of the Work and any Derivative Works. Every
+  redistribution, sublicense, modification, Derivative Work, dataset, benchmark,
+  and (to the extent incorporating or reproducing a substantial portion of
+  protectable expression of the Work) weight or output derived from the Work
+  must remain subject to this Part I.
+
+  3.2 Limitation on Sublicensing, Different Terms, and Unauthorized Stripping.
+  Although Section 2 and the final unnumbered paragraph of Section 4 of Part II
+  permit non-Covered Parties to sublicense and to provide additional or
+  different license terms and conditions for their modifications or for
+  Derivative Works as a whole, except as expressly permitted for Corresponding
+  Model Source under Section 2.2(c), no party may use Section 2, Section 4, or
+  any other provision of Part II to sublicense, relicense, or otherwise transfer
+  the Work (or any modification or Derivative Work thereof) to any person or
+  entity free of this Part I. Additional or different terms applied by
+  non-Covered Parties remain permitted solely to the extent they preserve this
+  Part I intact and do not waive, obscure, contradict, or narrow its
+  obligations. Any purported removal, waiver, or obscuring of this Part I, or
+  any purported license, sublicense, or transfer free of this Part I, is
+  ineffective to grant, waive, or convey any right, license, or permission under
+  the copyright or patent rights of any upstream licensor, and does not bind or
+  prejudice such licensor. Nothing in this Section invalidates separate
+  contractual obligations solely between downstream parties with respect to
+  their own original contributions or breach of warranty.
+
+  3.3 Boilerplate Notices, NOTICE Files, and Contributions. No boilerplate
+  notice copied from the Appendix of Part II, no informational NOTICE file under
+  Section 4(d) of Part II, and no claim that Part I "does not pertain" to any
+  part of a Derivative Work under Section 4(c) or Section 4(d) may be construed
+  to waive, supersede, or remove this Part I. For purposes of Section 5 of Part
+  II, any Contribution intentionally submitted for inclusion in the Work is
+  licensed subject to this entire License (including this Part I), and no
+  separate agreement under Section 5 may be relied upon to incorporate a
+  Contribution free of this Part I.
+
+4. Termination, Cure, and Express TDM Opt-Out.
+
+  4.1 Termination and Cure.
+    (a) Covered AI Parties: Upon a material breach of Section 2 not cured within
+        thirty (30) calendar days after written notice describing the breach,
+        all copyright licenses (under Section 2 of Part II) and patent licenses
+        (under Section 3 of Part II) granted to the breaching Covered AI Party
+        terminate prospectively, notwithstanding any reference to "perpetual" or
+        "irrevocable" grants in Part II, with no automatic reinstatement. Any
+        delayed completion of full public disclosure under Section 2.2 operates
+        strictly prospectively and does not waive, cure, or limit liability for
+        infringement occurring during the period of non-compliance, unless
+        expressly waived in accordance with Section 7.5. Notwithstanding the
+        foregoing, any patent-license termination triggered by patent litigation
+        under Section 3 of Part II is NOT cured or reinstated by compliance with
+        Section 2.2.
+    (b) Non-Covered Parties Stripping Part I: A first inadvertent omission of
+        this Part I by a non-Covered Party is automatically reinstated if cured
+        within thirty (30) calendar days after first receipt of written notice
+        from a copyright holder. Willful or repeated stripping terminates all
+        copyright and patent licenses granted to the non-compliant party
+        prospectively, notwithstanding any reference to "perpetual" or
+        "irrevocable" grants in Part II, with no automatic reinstatement, unless
+        reinstated under Section 7.5. Termination under this subsection (b) does
+        not terminate the licenses of downstream recipients who received copies
+        strictly subject to this entire License (including this Part I intact)
+        and remain in full compliance with it.
+
+  4.2 Reservation of Rights and TDM Opt-Out. Except to the extent expressly
+  permitted by mandatory, non-waivable statutory exceptions (including Article 3
+  of EU Directive 2019/790, Section 29A of the UK Copyright, Designs and Patents
+  Act 1988, and Section 244/Section 187 of the Singapore Copyright Act 2021),
+  absent compliance with Section 2 all rights under copyright, patent, sui
+  generis database rights, or otherwise are expressly reserved against Covered
+  AI Parties for text and data mining (TDM). This textual notice supplements—and
+  adopters should pair it with—standardized machine-readable signals (such as
+  RFC 9309 robots.txt directives, W3C TDMRep /.well-known/tdmrep.json, or
+  TDM-Reservation HTTP headers) to give effect to Article 4(3) of EU Directive
+  2019/790 and equivalent laws worldwide.
+
+5. Unaffected Freedoms for Non-Covered Parties.
+
+  For any person or entity that is NOT a Covered AI Party and is not acting on
+  behalf of, for the benefit of, at the direction of, or to transfer rights to a
+  Covered AI Party, all permissive rights, copyright grants, express patent
+  grants (and Section 3 patent-litigation termination terms), and redistribution
+  rights of the baseline Apache License, Version 2.0 in Part II (including
+  commercial use, proprietary integration, modification, distribution,
+  sublicensing, and providing additional or different terms for modifications or
+  Derivative Works) apply in full without additional obligation beyond
+  preserving this Part I and complying with Section 3. Ordinary end users
+  invoking AI inference tools in the manner described in Section 2.1(c) remain
+  unaffected, regardless of any server-side breach by the service provider.
+
+6. Order of Precedence and Partial Invalidity.
+
+  6.1 Order of Precedence. In the event of any conflict or inconsistency between
+  this Part I (the Open Claude Clause) and Part II (the verbatim Apache License,
+  Version 2.0 text), this Part I controls and supersedes Part II to the extent
+  necessary to give full effect to this Part I (including Sections 2, 3, and 4).
+
+  6.2 Partial Invalidity and Severability. If any non-core provision of this
+  Part I is held invalid, illegal, or unenforceable by a court of competent
+  jurisdiction, such provision shall be modified to the minimum extent necessary
+  to be enforceable (or severed), and the remainder of this License shall remain
+  in full force. Only if the core reciprocal disclosure obligation in Section 2
+  is finally held invalid or unenforceable in its entirety shall prospective
+  rights, copyright licenses, and patent licenses granted to any Covered AI
+  Party under this License (including Part II) terminate, without affecting
+  prior good-faith compliant uses or the warranty disclaimers and limitations of
+  liability in Part II, unless and until expressly authorized in accordance with
+  Section 7.5 (including applicable patent-granting Contributors as to patent
+  rights). This License shall otherwise remain in effect for non-Covered Parties
+  subject to Section 3 to the maximum extent permitted by law.
+
+7. General Provisions.
+
+  7.1 Independent Disclaimer, Limitation of Liability, and Survival. THE WORK
+  AND THIS PART I ARE PROVIDED "AS IS" WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, AND NO COPYRIGHT HOLDER, CONTRIBUTOR, OR LICENSOR SHALL BE LIABLE FOR
+  ANY DAMAGES ARISING FROM THIS LICENSE (INCLUDING PART I) TO THE MAXIMUM EXTENT
+  PERMITTED BY APPLICABLE LAW. The warranty disclaimer and limitation of
+  liability provisions of Part II (Sections 7 and 8) apply independently to this
+  entire License and survive any termination, expiration, or invalidity under
+  Section 4 or Section 6.2, together with Sections 1, 3, 4.2, 6, and this
+  Section 7.
+
+  7.2 Notice and Verification. Written notices under this License must be sent
+  to the repository's designated contact channel (or, for legal entities, a
+  registered agent or published legal contact). Disclosure obligations are
+  satisfied by publishing immutable public URLs with cryptographic checksums
+  (e.g., SHA-256).
+
+  7.3 No Waiver, Controlling Language, and Version. Failure or delay in
+  enforcing any provision is not a waiver. The English-language text of this
+  License is the sole authoritative and controlling text; translations are
+  provided for informational convenience only. This License applies strictly at
+  Version 1.0 unless the copyright holder expressly designates a specific
+  revised version in writing.
+
+  7.4 Inbound Contributions. Any contribution intentionally submitted for
+  inclusion in the Work is licensed under this entire License (including this
+  Part I), without any separate agreement or terms removing Part I.
+
+  7.5 Authorized Waiver Governance. Any written waiver or reinstatement under
+  this License may be granted by (i) the Designated Licensor identified in the
+  repository's GOVERNANCE, MAINTAINERS, or CLA notice, or (ii) absent such
+  designation, copyright holders (and, as to patent rights under Section 3 of
+  Part II, applicable patent-granting Contributors) representing at least
+  two-thirds (2/3) of affected contributions, or by any individual holder solely
+  as to its own copyrighted or patented portion.
+
+  7.6 Application Notice (Do Not Copy Unmodified Apache 2.0 Appendix). To apply
+  this License to your own work, place the header
+  "SPDX-License-Identifier: LicenseRef-Apache2.0-OpenClaude-1.0" in source files
+  and copy the complete merged Apache2.0-OC-1.0.txt file as LICENSE. Do NOT copy
+  the unmodified Appendix boilerplate at the end of Part II.
+
+================================================================================
+PART II: APACHE LICENSE, VERSION 2.0 (VERBATIM BASELINE TEXT)
+[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; DO NOT COPY APPENDIX BELOW]
+================================================================================
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.

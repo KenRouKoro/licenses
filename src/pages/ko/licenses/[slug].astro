@@ -1,0 +1,14 @@
+---
+import LicenseDetailPage from '../../../components/LicenseDetailPage.astro';
+import { LICENSE_VARIANTS, type LicenseSlug } from '../../../data/licenses';
+
+export function getStaticPaths() {
+  return LICENSE_VARIANTS.map((v) => ({
+    params: { slug: v.slug },
+  }));
+}
+
+const { slug } = Astro.params as { slug: LicenseSlug };
+---
+
+<LicenseDetailPage locale="ko" slug={slug} />

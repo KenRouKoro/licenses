@@ -1,2 +1,21 @@
+# Open Claude (OC-1.0) Reference TDM Opt-Out Configuration
+# Reserves rights under EU Directive 2019/790 Art. 4(3) against Anthropic
+# crawling, training, and indexing bots while permitting standard search engines.
+# Note: Claude-User (ephemeral end-user-initiated fetch without training/retention)
+# is intentionally NOT blocked here, aligned with the OC-1.0 Section 2.1(c)/2.2(c)
+# ephemeral user-initiated inference safe harbor.
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
 User-agent: *
 Allow: /

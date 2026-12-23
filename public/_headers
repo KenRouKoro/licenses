@@ -1,6 +1,13 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  TDM-Reservation: 1
+  TDM-Policy: https://license.foxdenlab.dev/licenses.json
+
+/.well-known/tdmrep.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
 
 /*.txt
   Content-Type: text/plain; charset=utf-8

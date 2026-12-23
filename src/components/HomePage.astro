@@ -3,13 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeader from './SectionHeader.astro';
 import Icon from './Icon.astro';
 import {
-  CORE_PILLARS,
+  ARTIFACTS,
   LICENSE_TEXTS,
   LICENSE_VARIANTS,
   SITE_URL,
-  UI_COPY,
   formatBytes,
   getArtifactByPath,
+  getLocalePack,
+  localizePath,
   type Locale,
 } from '../data/licenses';
 
@@ -18,20 +19,19 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const copy = UI_COPY[locale];
-const prefix = locale === 'zh' ? '' : '/en';
-const altPrefix = locale === 'zh' ? '/en' : '';
-const canonicalPath = prefix ? `${prefix}/` : '/';
-const altPath = altPrefix ? `${altPrefix}/` : '/';
-const pillars = CORE_PILLARS[locale];
+const copy = getLocalePack(locale);
+const canonicalPath = localizePath('/', locale);
+const pillars = copy.pillars;
 const defaultYear = String(new Date().getFullYear());
 const mitRawText = LICENSE_TEXTS.merged['MIT-OC-1.0.txt'] ?? '';
 const safeMitJson = JSON.stringify({ text: mitRawText }).replace(/</g, '\\u003c');
 
 const variantCards = LICENSE_VARIANTS.map((v) => {
   const artifact = getArtifactByPath(`/merged/${v.mergedFile}`);
+  const vCopy = copy.variants[v.slug];
   return {
     ...v,
+    ...vCopy,
     lines: artifact.lines,
     bytes: artifact.bytes,
     sha256: artifact.sha256,
@@ -42,86 +42,46 @@ const variantCards = LICENSE_VARIANTS.map((v) => {
 });
 
 const statAccents = [
-  { color: 'var(--c-stratos)', isPrimary: true },
-  { color: 'var(--c-chambray)', isPrimary: false },
-  { color: 'var(--c-tropical)', isPrimary: false },
+  { color: 'var(--accent-solid)', isPrimary: true },
+  { color: 'var(--accent-sec)', isPrimary: false },
   { color: 'var(--c-glacier)', isPrimary: false },
+  { color: 'var(--c-tropical)', isPrimary: false },
 ];
 
 const quickLinks = [
   { href: '/licenses.json', label: '/licenses.json', meta: 'JSON' },
   { href: '/SHA256SUMS.txt', label: '/SHA256SUMS.txt', meta: 'SHA' },
-  { href: '/GPL3-OC-1.0.txt', label: '/GPL3-OC-1.0.txt', meta: 'TXT' },
-  { href: '/LGPL3-OC-1.0.txt', label: '/LGPL3-OC-1.0.txt', meta: 'TXT' },
-  { href: '/MIT-OC-1.0.txt', label: '/MIT-OC-1.0.txt', meta: 'TXT' },
+  ...LICENSE_VARIANTS.map((v) => ({
+    href: `/${v.mergedFile}`,
+    label: `/${v.mergedFile}`,
+    meta: 'TXT',
+  })),
 ];
 
-const disclaimerItems = locale === 'zh'
-  ? [
-      {
-        code: '01',
-        title: '非官方背书与逐字保留上游原文（base/）',
-        body: copy.disclaimers[0],
-        metricLabel: 'UPSTREAM BASE',
-        metricValue: 'VERBATIM',
-      },
-      {
-        code: '02',
-        title: 'OSI OSD #5 分类与对等 Copyleft 定位',
-        body: copy.disclaimers[1],
-        metricLabel: 'CLASSIFICATION',
-        metricValue: 'SOURCE-AVAIL',
-      },
-      {
-        code: '03',
-        title: '社区参考文本 / 不构成正式法律意见',
-        body: copy.disclaimers[2],
-        metricLabel: 'LEGAL STATUS',
-        metricValue: 'NO WARRANTY',
-      },
-    ]
-  : [
-      {
-        code: '01',
-        title: 'Non-Endorsement & Verbatim Upstream base/',
-        body: copy.disclaimers[0],
-        metricLabel: 'UPSTREAM BASE',
-        metricValue: 'VERBATIM',
-      },
-      {
-        code: '02',
-        title: 'OSI OSD #5 Classification & Reciprocal Copyleft',
-        body: copy.disclaimers[1],
-        metricLabel: 'CLASSIFICATION',
-        metricValue: 'SOURCE-AVAIL',
-      },
-      {
-        code: '03',
-        title: 'Community Reference / Not Formal Legal Advice',
-        body: copy.disclaimers[2],
-        metricLabel: 'LEGAL STATUS',
-        metricValue: 'NO WARRANTY',
-      },
-    ];
+const disclaimerItems = copy.disclaimers;
 
 const artifactTree = `license.foxdenlab.dev/
 ├── GPL3-OC-1.0.txt             # Root shortcut (copy of merged/GPL3-OC-1.0.txt)
 ├── LGPL3-OC-1.0.txt            # Root shortcut (copy of merged/LGPL3-OC-1.0.txt)
 ├── MIT-OC-1.0.txt              # Root shortcut (copy of merged/MIT-OC-1.0.txt)
+├── Apache2.0-OC-1.0.txt        # Root shortcut (copy of merged/Apache2.0-OC-1.0.txt)
 ├── licenses.json               # Machine-readable catalog & SHA-256 metadata
 ├── SHA256SUMS.txt              # Verifiable SHA-256 digest manifest
 ├── merged/
 │   ├── GPL3-OC-1.0.txt         # Part I (OC) + Part II (verbatim GNU GPLv3)
 │   ├── LGPL3-OC-1.0.txt        # Part I (OC) + Part II (LGPLv3) + Part III (GPLv3)
-│   └── MIT-OC-1.0.txt          # Part I (OC) + Part II (MIT template)
+│   ├── MIT-OC-1.0.txt          # Part I (OC) + Part II (MIT template)
+│   └── Apache2.0-OC-1.0.txt    # Part I (OC) + Part II (verbatim Apache 2.0)
 ├── clauses/
 │   ├── OC-1.0-GPL3.txt         # Standalone overlay clause for GPLv3
 │   ├── OC-1.0-LGPL3.txt        # Standalone overlay clause for LGPLv3
-│   └── OC-1.0-MIT.txt          # Standalone overlay clause for MIT
+│   ├── OC-1.0-MIT.txt          # Standalone overlay clause for MIT
+│   └── OC-1.0-Apache2.0.txt    # Standalone overlay clause for Apache 2.0
 └── base/
     ├── GPL-3.0.txt             # Verbatim upstream GNU GPLv3
     ├── LGPL-3.0.txt            # Verbatim upstream GNU LGPLv3
-    └── MIT.txt                 # Verbatim upstream MIT template`;
+    ├── MIT.txt                 # Verbatim upstream MIT template
+    └── Apache-2.0.txt          # Verbatim upstream Apache License 2.0`;
 ---
 
 <BaseLayout
@@ -129,7 +89,6 @@ const artifactTree = `license.foxdenlab.dev/
   description={copy.siteDescription}
   locale={locale}
   canonicalPath={canonicalPath}
-  altPath={altPath}
   activeNav="overview"
 >
   <!-- Section 00 — Hero & Asymmetric Metro Tiles + Telemetry Strip -->
@@ -150,11 +109,11 @@ const artifactTree = `license.foxdenlab.dev/
           <p class="hero-desc">{copy.hero.lead}</p>
           <blockquote class="hero-quote">{copy.hero.quote}</blockquote>
           <div class="hero-actions">
-            <a href={`${prefix}/licenses/gpl3-oc-1.0/`} class="btn btn-cobalt">
+            <a href={localizePath('/licenses/gpl3-oc-1.0/', locale)} class="btn btn-cobalt">
               <Icon name="document" size={15} />
               <span>{copy.hero.ctaPrimary}</span>
             </a>
-            <a href={`${prefix}/artifacts/`} class="btn btn-earth">
+            <a href={localizePath('/artifacts/', locale)} class="btn btn-earth">
               <Icon name="folder" size={15} />
               <span>{copy.hero.ctaSecondary}</span>
             </a>
@@ -180,14 +139,8 @@ const artifactTree = `license.foxdenlab.dev/
           </div>
           <div>
             <div class="tile-num">OPEN WEIGHTS</div>
-            <div class="tile-title">
-              {locale === 'zh' ? '完整模型权重与推理接口对等披露' : 'Full Weights & Inference Disclosure'}
-            </div>
-            <p class="tile-caption">
-              {locale === 'zh'
-                ? '不禁止 Anthropic 使用；触发训练、微调、对齐或集成时须开源对应模型全部权重、架构与最小推理代码。'
-                : 'Use is permitted; training, fine-tuning, alignment, or runtime use triggers open disclosure of weights, architecture, and inference code.'}
-            </p>
+            <div class="tile-title">{copy.hero.tile1Title}</div>
+            <p class="tile-caption">{copy.hero.tile1Caption}</p>
           </div>
         </div>
 
@@ -198,11 +151,7 @@ const artifactTree = `license.foxdenlab.dev/
           <div>
             <div class="tile-num">30 DAYS</div>
             <div class="tile-title">AGPL-STYLE</div>
-            <p class="tile-caption">
-              {locale === 'zh'
-                ? '以首次对外部署之日或触发行为后 30 个日历日（取较早者）为准。'
-                : 'Earlier of first external deployment or 30 calendar days after trigger.'}
-            </p>
+            <p class="tile-caption">{copy.hero.tile2Caption}</p>
           </div>
         </div>
 
@@ -213,11 +162,7 @@ const artifactTree = `license.foxdenlab.dev/
           <div>
             <div class="tile-num">100% FREE</div>
             <div class="tile-title">0 EXTRA</div>
-            <p class="tile-caption">
-              {locale === 'zh'
-                ? '对非 Anthropic 用户完全保留 GPLv3 / LGPLv3 / MIT 原有自由。'
-                : 'Untouched GPLv3 / LGPLv3 / MIT freedoms for all non-Anthropic users.'}
-            </p>
+            <p class="tile-caption">{copy.hero.tile3Caption}</p>
           </div>
         </div>
       </div>
@@ -257,12 +202,12 @@ const artifactTree = `license.foxdenlab.dev/
         <article class="mod-card">
           <div class="mod-body">
             <div class="mod-title-row">
-              <span class="tag tag-subtle">{v.category[locale]}</span>
+              <span class="tag tag-subtle">{v.category}</span>
               <h3 class="mod-title mono">{v.shortName}</h3>
-              <span class="mod-subname">{v.fullName[locale]}</span>
+              <span class="mod-subname">{v.fullName}</span>
             </div>
 
-            <p class="mod-desc">{v.summary[locale]}</p>
+            <p class="mod-desc">{v.summary}</p>
 
             <div class="mod-rows">
               <div class="mod-kv">
@@ -289,10 +234,11 @@ const artifactTree = `license.foxdenlab.dev/
             <div class="mod-foot-actions">
               <a href={`/${v.mergedFile}`} class="inline-link mono">Raw</a>
               <a href={`/${v.mergedFile}`} download="LICENSE" class="inline-link mono">
-                {locale === 'zh' ? '下载' : 'Save'}
+                {copy.buttons.saveShort}
               </a>
-              <a href={`${prefix}/licenses/${v.slug}/`} class="inline-link mono">
-                {locale === 'zh' ? '阅读全文 →' : 'INSPECT →'}
+              <a href={localizePath(`/licenses/${v.slug}/`, locale)} class="inline-link mono">
+                <span>{copy.buttons.readFull}</span>
+                <Icon name="arrow-forward" size={14} />
               </a>
             </div>
           </div>
@@ -303,7 +249,7 @@ const artifactTree = `license.foxdenlab.dev/
     <div class="control-box" style="margin-top: 20px;">
       <div class="control-box-head hud-label">
         <span>COMPARISON MATRIX</span>
-        <span>03 VARIANTS</span>
+        <span>{String(variantCards.length).padStart(2, '0')} VARIANTS</span>
       </div>
       <div class="table-wrap">
         <table class="fox-table">
@@ -320,7 +266,7 @@ const artifactTree = `license.foxdenlab.dev/
             {variantCards.map((v) => (
               <tr>
                 <td style="white-space:nowrap;">
-                  <a href={`${prefix}/licenses/${v.slug}/`} class="inline-link mono">
+                  <a href={localizePath(`/licenses/${v.slug}/`, locale)} class="inline-link mono">
                     {v.shortName}
                   </a>
                 </td>
@@ -338,9 +284,9 @@ const artifactTree = `license.foxdenlab.dev/
                     </button>
                   </div>
                 </td>
-                <td>{v.targetUseCase[locale]}</td>
-                <td>{v.nonAnthropicFreedom[locale]}</td>
-                <td>{v.antiBypassHighlight[locale]}</td>
+                <td>{v.targetUseCase}</td>
+                <td>{v.nonAnthropicFreedom}</td>
+                <td>{v.antiBypassHighlight}</td>
               </tr>
             ))}
           </tbody>
@@ -430,26 +376,28 @@ const artifactTree = `license.foxdenlab.dev/
         </div>
 
         <div class="control-box-body">
-          <div
-            class="fox-switch fox-switch--lg"
-            role="tablist"
-            aria-label={copy.sections.adoptTitle}
-            data-adopt-tabs
-            style="--sw-count: 3; --sw-index: 0;"
-          >
-            {variantCards.map((v, idx) => (
-              <button
-                type="button"
-                class:list={['fox-switch-item mono', idx === 0 && 'is-active']}
-                role="tab"
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                aria-controls={`adopt-panel-${v.slug}`}
-                id={`adopt-tab-${v.slug}`}
-                data-adopt-tab={idx}
-              >
-                {v.shortName}
-              </button>
-            ))}
+          <div style="overflow-x:auto;">
+            <div
+              class="fox-switch fox-switch--lg fox-switch--compact"
+              role="tablist"
+              aria-label={copy.sections.adoptTitle}
+              data-adopt-tabs
+              style={`--sw-count: ${variantCards.length}; --sw-index: 0; min-width: min-content;`}
+            >
+              {variantCards.map((v, idx) => (
+                <button
+                  type="button"
+                  class:list={['fox-switch-item mono', idx === 0 && 'is-active']}
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  aria-controls={`adopt-panel-${v.slug}`}
+                  id={`adopt-tab-${v.slug}`}
+                  data-adopt-tab={idx}
+                >
+                  {v.shortName}
+                </button>
+              ))}
+            </div>
           </div>
 
           {variantCards.map((v, idx) => (
@@ -462,7 +410,7 @@ const artifactTree = `license.foxdenlab.dev/
               style="flex: 1;"
             >
               <p style="font-size:13.5px;color:var(--ink-body);line-height:1.65;">
-                {v.adoptNote[locale]}
+                {v.adoptNote}
               </p>
 
               <div class="field-group">
@@ -512,7 +460,7 @@ const artifactTree = `license.foxdenlab.dev/
                 <span style="display:inline-flex;gap:12px;">
                   <a href={`/${v.mergedFile}`} class="inline-link mono">Raw</a>
                   <a href={`/${v.mergedFile}`} download="LICENSE" class="inline-link mono">
-                    {locale === 'zh' ? '下载 LICENSE' : 'Download'}
+                    {copy.buttons.download}
                   </a>
                 </span>
               </div>
@@ -558,14 +506,14 @@ const artifactTree = `license.foxdenlab.dev/
               type="text"
               class="input-rect"
               value=""
-              placeholder={locale === 'zh' ? '例如：FoxDenLab Contributors' : 'e.g. FoxDenLab Contributors'}
+              placeholder={copy.home.holderPlaceholder}
               data-home-mit-holder
             />
           </div>
 
           <div class="field-group">
             <span class="field-label">
-              <span>{locale === 'zh' ? '实时预览' : 'Live Preview'}</span>
+              <span>{copy.home.livePreview}</span>
               <span class="field-meta">COPYRIGHT LINE</span>
             </span>
             <pre class="code-well" data-home-mit-preview>Copyright (c) {defaultYear} [COPYRIGHT HOLDER]</pre>
@@ -578,18 +526,16 @@ const artifactTree = `license.foxdenlab.dev/
             </button>
             <button type="button" class="btn" data-home-mit-copy>
               <Icon name="copy" size={14} />
-              <span>{locale === 'zh' ? '复制全文' : 'Copy Full Text'}</span>
+              <span>{copy.buttons.copyText}</span>
             </button>
-            <a href={`${prefix}/licenses/mit-oc-1.0/`} class="btn btn-plain">
+            <a href={localizePath('/licenses/mit-oc-1.0/', locale)} class="btn btn-plain">
               <Icon name="open" size={14} />
-              <span>{locale === 'zh' ? '打开完整视图' : 'Open MIT Viewer'}</span>
+              <span>{copy.buttons.openMitViewer}</span>
             </a>
           </div>
 
           <div class="control-status-bar">
-            <span>
-              {locale === 'zh' ? '输出格式：UTF-8 (无 BOM) · LF' : 'OUTPUT: UTF-8 (NO BOM) · LF'}
-            </span>
+            <span>{copy.home.outputFormat}</span>
             <span>READY TO COMMIT</span>
           </div>
         </div>
@@ -609,15 +555,15 @@ const artifactTree = `license.foxdenlab.dev/
     <div class="control-box">
       <div class="control-box-head hud-label">
         <span>PUBLISHED STATIC ARTIFACTS</span>
-        <span>12 FILES + JSON + SHA256</span>
+        <span>{ARTIFACTS.length} FILES + JSON + SHA256</span>
       </div>
 
       <div class="control-box-body">
         <div class="koro-grid">
           <div class="koro-sidebar">
             <h3 class="koro-heading">
-              <span>{locale === 'zh' ? '快捷直链' : 'Direct Endpoints'}</span>
-              <span class="mono">05</span>
+              <span>{copy.home.directEndpoints}</span>
+              <span class="mono">{String(quickLinks.length).padStart(2, '0')}</span>
             </h3>
             <div class="koro-cat-list">
               {quickLinks.map((item) => (
@@ -632,20 +578,16 @@ const artifactTree = `license.foxdenlab.dev/
           <div class="koro-results">
             <pre class="code-well">{artifactTree}</pre>
 
-            <a href={`${prefix}/artifacts/`} class="koro-entry-card">
+            <a href={localizePath('/artifacts/', locale)} class="koro-entry-card">
               <div class="koro-entry-body">
                 <h3 class="koro-heading">
                   <span>{copy.buttons.openAllArtifacts}</span>
-                  <span class="mono">REGISTRY // 14 FILES</span>
+                  <span class="mono">REGISTRY // {ARTIFACTS.length + 2} FILES</span>
                 </h3>
-                <p>
-                  {locale === 'zh'
-                    ? '按分组浏览全部 root、merged/、clauses/、base/ 与元数据文件，支持关键字检索、SHA-256 校验复制与一键拉取。'
-                    : 'Browse and filter root shortcuts, merged/, clauses/, base/, and metadata artifacts with SHA-256 checksums and curl helpers.'}
-                </p>
+                <p>{copy.home.registryCardDesc}</p>
               </div>
               <div class="koro-entry-action" aria-hidden="true">
-                <span class="koro-entry-arrow">→</span>
+                <Icon name="arrow-forward" size={22} class="koro-entry-arrow" />
               </div>
             </a>
           </div>
@@ -665,7 +607,7 @@ const artifactTree = `license.foxdenlab.dev/
               <span class="spec-code">{item.code}</span>
               <span>{item.title}</span>
             </span>
-            <span class="summary-indicator" aria-hidden="true">▾</span>
+            <Icon name="chevron-down" size={18} class="summary-indicator" />
           </button>
 
           <div class="spec-body-wrap">
@@ -688,14 +630,16 @@ const artifactTree = `license.foxdenlab.dev/
 
   <script
     is:inline
+    data-astro-rerun
     define:vars={{
-      copiedLabel: locale === 'zh' ? '已复制定制 MIT-OC-1.0' : 'Copied custom MIT-OC-1.0',
-      downloadedLabel: locale === 'zh' ? '已生成并下载 LICENSE' : 'Generated and downloaded LICENSE',
+      copiedLabel: copy.toast.copiedCustomMit,
+      downloadedLabel: copy.toast.downloadedCustomMit,
     }}
   >
     (function () {
       const tablist = document.querySelector('[data-adopt-tabs]');
-      if (tablist) {
+      if (tablist && !tablist.hasAttribute('data-bound')) {
+        tablist.setAttribute('data-bound', '1');
         const tabs = Array.from(tablist.querySelectorAll('[data-adopt-tab]'));
         const panels = Array.from(document.querySelectorAll('[data-adopt-panel]'));
 
@@ -721,7 +665,8 @@ const artifactTree = `license.foxdenlab.dev/
       const copyBtn = document.querySelector('[data-home-mit-copy]');
       const dlBtn = document.querySelector('[data-home-mit-download]');
 
-      if (rawEl && yearInput && holderInput) {
+      if (rawEl && yearInput && holderInput && !yearInput.hasAttribute('data-bound')) {
+        yearInput.setAttribute('data-bound', '1');
         const rawData = JSON.parse(rawEl.textContent || '{"text":""}');
         const baseText = String(rawData.text || '');
 

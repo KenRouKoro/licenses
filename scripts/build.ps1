@@ -1,4 +1,4 @@
-# Build complete merged OC license files from clauses/ and base/
+﻿# Build complete merged OC license files from clauses/ and base/
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -35,6 +35,7 @@ $gplClause
 
 $sepLine
 PART II: GNU GENERAL PUBLIC LICENSE, VERSION 3 (VERBATIM BASELINE TEXT)
+[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; DO NOT COPY APPENDIX BELOW]
 $sepLine
 
 $gplBase
@@ -51,12 +52,14 @@ $lgplClause
 
 $sepLine
 PART II: GNU LESSER GENERAL PUBLIC LICENSE, VERSION 3 (VERBATIM BASELINE TEXT)
+[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I]
 $sepLine
 
 $lgplBase
 
 $sepLine
 PART III: GNU GENERAL PUBLIC LICENSE, VERSION 3 (INCORPORATED BY LGPLv3)
+[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; DO NOT COPY APPENDIX BELOW]
 $sepLine
 
 $gplBase
@@ -73,12 +76,30 @@ $mitClause
 
 $sepLine
 PART II: MIT LICENSE (VERBATIM BASELINE TEXT)
+[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; REPLACE [YEAR] AND [COPYRIGHT HOLDER]]
 $sepLine
 
 $mitBase
 "@
 
 Write-Utf8Lf -Path (Join-Path $mergedDir "MIT-OC-1.0.txt") -Content $mitMerged
+
+# 4. Build Apache2.0-OC-1.0.txt = OC-1.0-Apache2.0.txt + Apache-2.0.txt
+$apacheClause = Read-NormalizedText (Join-Path $clausesDir "OC-1.0-Apache2.0.txt")
+$apacheBase   = Read-NormalizedText (Join-Path $baseDir "Apache-2.0.txt")
+
+$apacheMerged = @"
+$apacheClause
+
+$sepLine
+PART II: APACHE LICENSE, VERSION 2.0 (VERBATIM BASELINE TEXT)
+[READ-ONLY REFERENCE COPY — SUPERSEDED BY PART I; DO NOT COPY APPENDIX BELOW]
+$sepLine
+
+$apacheBase
+"@
+
+Write-Utf8Lf -Path (Join-Path $mergedDir "Apache2.0-OC-1.0.txt") -Content $apacheMerged
 
 Write-Host "Built merged licenses successfully:"
 Get-ChildItem $mergedDir | Select-Object Name, Length

@@ -6,8 +6,9 @@ import {
   ARTIFACTS,
   META_FILES,
   SITE_URL,
-  UI_COPY,
   formatBytes,
+  getLocalePack,
+  localizePath,
   type Locale,
 } from '../data/licenses';
 
@@ -16,11 +17,8 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const copy = UI_COPY[locale];
-const prefix = locale === 'zh' ? '' : '/en';
-const altPrefix = locale === 'zh' ? '/en' : '';
-const canonicalPath = `${prefix}/artifacts/`;
-const altPath = `${altPrefix}/artifacts/`;
+const copy = getLocalePack(locale);
+const canonicalPath = localizePath('/artifacts/', locale);
 
 interface RegistryRow {
   group: 'shortcut' | 'merged' | 'clauses' | 'base' | 'meta';
@@ -67,50 +65,49 @@ const metaRows: RegistryRow[] = [
     groupLabel: groupLabels.meta,
     filename: 'licenses.json',
     path: META_FILES.catalog.path,
-    identifier: locale === 'zh' ? 'JSON 索引与 SHA-256 元数据' : 'JSON catalog & SHA-256 metadata',
+    identifier: copy.artifactsPage.metaCatalogDesc,
     lines: META_FILES.catalog.lines,
     bytes: META_FILES.catalog.bytes,
     sha256: META_FILES.catalog.sha256,
     searchKey: `licenses.json ${META_FILES.catalog.path} json catalog metadata sha256`.toLowerCase(),
     curlCmd: `curl -fsSL ${SITE_URL}${META_FILES.catalog.path} -o licenses.json`,
-    saveLabel: locale === 'zh' ? '下载' : 'Save',
+    saveLabel: copy.buttons.saveShort,
   },
   {
     group: 'meta',
     groupLabel: groupLabels.meta,
     filename: 'SHA256SUMS.txt',
     path: META_FILES.checksums.path,
-    identifier: locale === 'zh' ? 'SHA-256 校验清单' : 'SHA-256 checksum manifest',
+    identifier: copy.artifactsPage.metaChecksumsDesc,
     lines: META_FILES.checksums.lines,
     bytes: META_FILES.checksums.bytes,
     sha256: META_FILES.checksums.sha256,
     searchKey: `sha256sums.txt ${META_FILES.checksums.path} checksum manifest sha256`.toLowerCase(),
     curlCmd: `curl -fsSL ${SITE_URL}${META_FILES.checksums.path} -o SHA256SUMS.txt`,
-    saveLabel: locale === 'zh' ? '下载' : 'Save',
+    saveLabel: copy.buttons.saveShort,
   },
 ];
 
 const allRows: RegistryRow[] = [...artifactRows, ...metaRows];
 
 const categories = [
-  { id: 'all', label: locale === 'zh' ? '全部产物' : 'All', count: allRows.length },
-  { id: 'shortcut', label: locale === 'zh' ? '根路径快捷直链' : 'Root Shortcuts', count: allRows.filter((r) => r.group === 'shortcut').length },
+  { id: 'all', label: copy.artifactsPage.catAll, count: allRows.length },
+  { id: 'shortcut', label: copy.artifactsPage.catShortcut, count: allRows.filter((r) => r.group === 'shortcut').length },
   { id: 'merged', label: 'merged/', count: allRows.filter((r) => r.group === 'merged').length },
   { id: 'clauses', label: 'clauses/', count: allRows.filter((r) => r.group === 'clauses').length },
   { id: 'base', label: 'base/', count: allRows.filter((r) => r.group === 'base').length },
-  { id: 'meta', label: locale === 'zh' ? '元数据与校验' : 'Metadata', count: allRows.filter((r) => r.group === 'meta').length },
+  { id: 'meta', label: copy.artifactsPage.catMeta, count: allRows.filter((r) => r.group === 'meta').length },
 ];
 
 const layoutTree = `dist/
-├── index.html                  # zh-CN home
-├── en/index.html               # en home
+├── index.html                  # zh-CN home (default)
+├── {en,ja,ko,ko-kp,ru}/        # Localized homes, registries & viewers
 ├── artifacts/index.html        # zh-CN artifact registry
-├── en/artifacts/index.html     # en artifact registry
 ├── licenses/*/index.html       # zh-CN full-text viewers
-├── en/licenses/*/index.html    # en full-text viewers
 ├── GPL3-OC-1.0.txt             # Root shortcut
 ├── LGPL3-OC-1.0.txt            # Root shortcut
 ├── MIT-OC-1.0.txt              # Root shortcut
+├── Apache2.0-OC-1.0.txt        # Root shortcut
 ├── licenses.json               # Machine-readable index
 ├── SHA256SUMS.txt              # Digest manifest
 ├── merged/*.txt                # Complete merged licenses
@@ -127,7 +124,6 @@ function truncHash(hash: string): string {
   description={copy.artifactsPage.sub}
   locale={locale}
   canonicalPath={canonicalPath}
-  altPath={altPath}
   activeNav="artifacts"
 >
   <!-- Group D Explorer -->
@@ -148,10 +144,10 @@ function truncHash(hash: string): string {
 
       <div class="control-box-body">
         <div class="koro-grid">
-          <aside class="koro-sidebar" aria-label={locale === 'zh' ? '产物分类筛选' : 'Filter artifacts by category'}>
+          <aside class="koro-sidebar" aria-label={copy.artifactsPage.filterGroupAria}>
             <div class="field-group">
               <label class="field-label" for="artifact-filter">
-                <span>{locale === 'zh' ? '关键字搜索' : 'Filter'}</span>
+                <span>{copy.artifactsPage.filterLabel}</span>
                 <span class="field-meta">LIVE</span>
               </label>
               <input
@@ -165,11 +161,11 @@ function truncHash(hash: string): string {
             </div>
 
             <h2 class="koro-heading">
-              <span>{locale === 'zh' ? '目录分组' : 'Groups'}</span>
+              <span>{copy.artifactsPage.groupsHeading}</span>
               <span class="mono">{categories.length}</span>
             </h2>
 
-            <div class="koro-cat-list" role="group" aria-label={locale === 'zh' ? '分类' : 'Categories'}>
+            <div class="koro-cat-list" role="group" aria-label={copy.artifactsPage.categoriesAria}>
               {categories.map((cat, idx) => (
                 <button
                   type="button"
@@ -252,7 +248,7 @@ function truncHash(hash: string): string {
 
             <div class="control-status-bar">
               <span data-artifact-count>
-                {allRows.length} / {allRows.length} {locale === 'zh' ? '个文件' : 'files'}
+                {allRows.length} / {allRows.length} {copy.artifactsPage.filesUnit}
               </span>
               <span>UTF-8 NO BOM · LF · CORS ENABLED</span>
             </div>
@@ -305,11 +301,7 @@ function truncHash(hash: string): string {
 
           <div class="mini-spec">
             <span class="hud-label">CLOUDFLARE STATIC ASSETS</span>
-            <p>
-              {locale === 'zh'
-                ? '使用 wrangler.jsonc 配置 assets.directory = "./dist"，无需任何运行时后端函数，全球边缘节点直接分发。'
-                : 'Configured via wrangler.jsonc with assets.directory = "./dist" — pure static assets served globally from edge nodes.'}
-            </p>
+            <p>{copy.artifactsPage.cfAssetsNote}</p>
           </div>
 
           <div class="control-status-bar">
@@ -323,13 +315,16 @@ function truncHash(hash: string): string {
 
   <script
     is:inline
+    data-astro-rerun
     define:vars={{
       totalFiles: allRows.length,
-      unitLabel: locale === 'zh' ? '个文件' : 'files',
+      unitLabel: copy.artifactsPage.filesUnit,
     }}
   >
     (function () {
       const input = document.querySelector('[data-artifact-filter]');
+      if (!input || input.hasAttribute('data-bound')) return;
+      input.setAttribute('data-bound', '1');
       const countEl = document.querySelector('[data-artifact-count]');
       const catButtons = Array.from(document.querySelectorAll('[data-artifact-cat]'));
       const rows = Array.from(document.querySelectorAll('[data-artifact-row]'));

@@ -6,13 +6,15 @@ import {
   LICENSE_TEXTS,
   LICENSE_VARIANTS,
   SITE_URL,
-  UI_COPY,
   formatBytes,
   getArtifactByPath,
+  getLocalePack,
   getVariant,
+  localizePath,
   type LicenseSlug,
   type Locale,
 } from '../data/licenses';
+import { countLines, getTranslatedLicenseTexts } from '../data/translations';
 
 interface Props {
   locale: Locale;
@@ -21,27 +23,35 @@ interface Props {
 
 const { locale, slug } = Astro.props;
 const variant = getVariant(slug);
-const copy = UI_COPY[locale];
-const prefix = locale === 'zh' ? '' : '/en';
-const altPrefix = locale === 'zh' ? '/en' : '';
-const canonicalPath = `${prefix}/licenses/${variant.slug}/`;
-const altPath = `${altPrefix}/licenses/${variant.slug}/`;
+const copy = getLocalePack(locale);
+const vCopy = copy.variants[variant.slug];
+const canonicalPath = localizePath(`/licenses/${variant.slug}/`, locale);
 const defaultYear = String(new Date().getFullYear());
 
 const mergedArtifact = getArtifactByPath(`/merged/${variant.mergedFile}`);
 const clauseArtifact = getArtifactByPath(`/clauses/${variant.clauseFile}`);
 const baseArtifact = getArtifactByPath(`/base/${variant.baseFile}`);
+const translated = getTranslatedLicenseTexts(
+  locale,
+  variant.clauseFile,
+  variant.baseFile,
+  variant.extraBaseFile,
+);
 
 interface ViewerTab {
   id: string;
   label: string;
   path: string;
   filename: string;
+  localizedFilename: string;
   lines: number;
   bytes: number;
   sizeLabel: string;
   sha256: string;
   text: string;
+  translatedText: string | null;
+  translatedLines: number;
+  translatedSizeLabel: string;
   isMerged?: boolean;
 }
 
@@ -49,17 +59,38 @@ const mergedTexts = LICENSE_TEXTS.merged as Record<string, string>;
 const clauseTexts = LICENSE_TEXTS.clauses as Record<string, string>;
 const baseTexts = LICENSE_TEXTS.base as Record<string, string>;
 
+function withLocaleSuffix(filename: string, loc: Locale): string {
+  return filename.replace(/\.txt$/i, `.${loc}.txt`);
+}
+
+function makeTranslatedMeta(t: string | null) {
+  if (!t) return { lines: 0, sizeLabel: '' };
+  const bytes = new TextEncoder().encode(t).length;
+  return {
+    lines: countLines(t),
+    sizeLabel: formatBytes(bytes),
+  };
+}
+
+const mergedTrMeta = makeTranslatedMeta(translated?.merged ?? null);
+const clauseTrMeta = makeTranslatedMeta(translated?.clause ?? null);
+const baseTrMeta = makeTranslatedMeta(translated?.base ?? null);
+
 const tabs: ViewerTab[] = [
   {
     id: 'merged',
     label: copy.detail.tabMerged,
     path: `/merged/${variant.mergedFile}`,
     filename: variant.mergedFile,
+    localizedFilename: withLocaleSuffix(variant.mergedFile, locale),
     lines: mergedArtifact.lines,
     bytes: mergedArtifact.bytes,
     sizeLabel: formatBytes(mergedArtifact.bytes),
     sha256: mergedArtifact.sha256,
     text: mergedTexts[variant.mergedFile] ?? '',
+    translatedText: translated?.merged ?? null,
+    translatedLines: mergedTrMeta.lines,
+    translatedSizeLabel: mergedTrMeta.sizeLabel,
     isMerged: true,
   },
   {
@@ -67,75 +98,91 @@ const tabs: ViewerTab[] = [
     label: copy.detail.tabClause,
     path: `/clauses/${variant.clauseFile}`,
     filename: variant.clauseFile,
+    localizedFilename: withLocaleSuffix(variant.clauseFile, locale),
     lines: clauseArtifact.lines,
     bytes: clauseArtifact.bytes,
     sizeLabel: formatBytes(clauseArtifact.bytes),
     sha256: clauseArtifact.sha256,
     text: clauseTexts[variant.clauseFile] ?? '',
+    translatedText: translated?.clause ?? null,
+    translatedLines: clauseTrMeta.lines,
+    translatedSizeLabel: clauseTrMeta.sizeLabel,
   },
   {
     id: 'base',
     label: copy.detail.tabBase,
     path: `/base/${variant.baseFile}`,
     filename: variant.baseFile,
+    localizedFilename: withLocaleSuffix(variant.baseFile, locale),
     lines: baseArtifact.lines,
     bytes: baseArtifact.bytes,
     sizeLabel: formatBytes(baseArtifact.bytes),
     sha256: baseArtifact.sha256,
     text: baseTexts[variant.baseFile] ?? '',
+    translatedText: translated?.base ?? null,
+    translatedLines: baseTrMeta.lines,
+    translatedSizeLabel: baseTrMeta.sizeLabel,
   },
 ];
 
 if (variant.extraBaseFile) {
   const extraArtifact = getArtifactByPath(`/base/${variant.extraBaseFile}`);
+  const extraTrText = translated?.extraBase ?? null;
+  const extraTrMeta = makeTranslatedMeta(extraTrText);
   tabs.push({
     id: 'extra-base',
     label: copy.detail.tabExtraBase,
     path: `/base/${variant.extraBaseFile}`,
     filename: variant.extraBaseFile,
+    localizedFilename: withLocaleSuffix(variant.extraBaseFile, locale),
     lines: extraArtifact.lines,
     bytes: extraArtifact.bytes,
     sizeLabel: formatBytes(extraArtifact.bytes),
     sha256: extraArtifact.sha256,
     text: baseTexts[variant.extraBaseFile] ?? '',
+    translatedText: extraTrText,
+    translatedLines: extraTrMeta.lines,
+    translatedSizeLabel: extraTrMeta.sizeLabel,
   });
 }
 
+const hasAnyTranslation = tabs.some((t) => Boolean(t.translatedText));
 const initialTab = tabs[0];
 const curlCmd = `curl -fsSL ${SITE_URL}/${variant.mergedFile} -o LICENSE`;
 const spdxHeader = `SPDX-License-Identifier: ${variant.spdx}`;
 
 const safeViewerJson = JSON.stringify({
   supportsMitGenerator: Boolean(variant.supportsPlaceholderGenerator),
+  hasAnyTranslation,
   tabs,
   labels: {
-    copied: locale === 'zh' ? '已复制当前文本' : 'Copied active text',
-    downloaded: locale === 'zh' ? '已下载文件' : 'Downloaded file',
+    copied: copy.toast.copiedActiveText,
+    downloaded: copy.toast.downloadedFile,
     matches: copy.detail.searchMatches,
+    translationShaNote: copy.detail.translationShaNote,
   },
 }).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
   title={`${variant.shortName} · ${copy.siteTitle}`}
-  description={variant.summary[locale]}
+  description={vCopy.summary}
   locale={locale}
   canonicalPath={canonicalPath}
-  altPath={altPath}
   activeNav="licenses"
 >
   <!-- Variant Switcher & Back Link -->
   <section data-reveal>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
-      <a href={`${prefix}/#overview`} class="btn btn-sm">
+      <a href={`${localizePath('/', locale)}#overview`} class="btn btn-sm">
         <Icon name="chevron-forward" size={13} class="back-chevron" />
         <span>{copy.detail.backToOverview}</span>
       </a>
 
-      <nav aria-label={locale === 'zh' ? '切换协议变体' : 'Switch license variant'} style="display:flex;gap:6px;flex-wrap:wrap;">
+      <nav aria-label={copy.detail.switchVariantLabel} style="display:flex;gap:6px;flex-wrap:wrap;">
         {LICENSE_VARIANTS.map((v) => (
           <a
-            href={`${prefix}/licenses/${v.slug}/`}
+            href={localizePath(`/licenses/${v.slug}/`, locale)}
             class:list={['btn btn-sm mono', v.slug === variant.slug && 'btn-cobalt']}
             aria-current={v.slug === variant.slug ? 'page' : undefined}
           >
@@ -146,10 +193,10 @@ const safeViewerJson = JSON.stringify({
     </div>
 
     <SectionHeader
-      indexTag={variant.category[locale]}
+      indexTag={vCopy.category}
       caption={variant.baseName}
-      title={`${variant.shortName} — ${variant.fullName[locale]}`}
-      note={variant.summary[locale]}
+      title={`${variant.shortName} — ${vCopy.fullName}`}
+      note={vCopy.summary}
       as="h1"
     />
 
@@ -205,15 +252,15 @@ const safeViewerJson = JSON.stringify({
         <div class="panel-cols">
           <div class="mini-spec">
             <span class="hud-label">{copy.table.useCase}</span>
-            <p>{variant.targetUseCase[locale]}</p>
+            <p>{vCopy.targetUseCase}</p>
           </div>
           <div class="mini-spec">
             <span class="hud-label">{copy.table.nonAnthropic}</span>
-            <p>{variant.nonAnthropicFreedom[locale]}</p>
+            <p>{vCopy.nonAnthropicFreedom}</p>
           </div>
           <div class="mini-spec">
             <span class="hud-label">{copy.table.antiBypass}</span>
-            <p>{variant.antiBypassHighlight[locale]}</p>
+            <p>{vCopy.antiBypassHighlight}</p>
           </div>
         </div>
       </div>
@@ -254,7 +301,7 @@ const safeViewerJson = JSON.stringify({
                 type="text"
                 class="input-rect"
                 value=""
-                placeholder={locale === 'zh' ? '例如：FoxDenLab Contributors' : 'e.g. FoxDenLab Contributors'}
+                placeholder={copy.detail.holderPlaceholder}
                 data-mit-holder
               />
             </div>
@@ -276,35 +323,71 @@ const safeViewerJson = JSON.stringify({
   )}
 
   <!-- Interactive Full-Text Viewer -->
-  <section aria-label={locale === 'zh' ? '协议全文阅读器' : 'Full-Text Viewer'} data-reveal style="--reveal-delay: 80ms;">
+  <section aria-label={copy.detail.viewerHeading} data-reveal style="--reveal-delay: 80ms;">
     <div class="control-box">
       <div class="control-box-head hud-label">
-        <span>{locale === 'zh' ? '协议全文阅读器' : 'FULL-TEXT VIEWER'}</span>
+        <span>{copy.detail.viewerHeading}</span>
         <span data-viewer-filename>{initialTab.filename}</span>
       </div>
 
       <div class="control-box-body">
-        <div style="overflow-x:auto;">
-          <div
-            class="fox-switch fox-switch--lg"
-            role="tablist"
-            aria-label={locale === 'zh' ? '切换文件视图' : 'Switch document view'}
-            data-viewer-tabs
-            style={`--sw-count: ${tabs.length}; --sw-index: 0; min-width: min-content;`}
-          >
-            {tabs.map((tab, idx) => (
+        <div class="viewer-tabs-row">
+          <div style="overflow-x:auto;">
+            <div
+              class="fox-switch fox-switch--lg"
+              role="tablist"
+              aria-label={copy.detail.switchViewLabel}
+              data-viewer-tabs
+              style={`--sw-count: ${tabs.length}; --sw-index: 0; min-width: min-content;`}
+            >
+              {tabs.map((tab, idx) => (
+                <button
+                  type="button"
+                  class:list={['fox-switch-item', idx === 0 && 'is-active']}
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-viewer-tab={idx}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {hasAnyTranslation && (
+            <div
+              class="fox-switch fox-switch--compact"
+              role="group"
+              aria-label={copy.detail.langSwitchAria}
+              data-viewer-lang-switch
+              style="--sw-count: 2; --sw-index: 0;"
+            >
               <button
                 type="button"
-                class:list={['fox-switch-item', idx === 0 && 'is-active']}
-                role="tab"
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                data-viewer-tab={idx}
+                class="fox-switch-item is-active"
+                aria-pressed="true"
+                data-viewer-lang="original"
               >
-                {tab.label}
+                {copy.detail.langOriginal}
               </button>
-            ))}
-          </div>
+              <button
+                type="button"
+                class="fox-switch-item"
+                aria-pressed="false"
+                data-viewer-lang="localized"
+              >
+                {copy.detail.langLocalized}
+              </button>
+            </div>
+          )}
         </div>
+
+        {hasAnyTranslation && (
+          <div class="translation-notice hidden" role="note" data-translation-notice>
+            <Icon name="info" size={15} />
+            <span>{copy.detail.translationNotice}</span>
+          </div>
+        )}
 
         <div class="viewer-toolbar">
           <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:240px;">
@@ -329,7 +412,7 @@ const safeViewerJson = JSON.stringify({
             </button>
             <button type="button" class="btn btn-sm" data-viewer-download>
               <Icon name="download" size={13} />
-              <span>{locale === 'zh' ? '下载 .txt' : 'Download .txt'}</span>
+              <span>{copy.buttons.downloadTxt}</span>
             </button>
             <a href={initialTab.path} class="btn btn-sm" data-viewer-raw>
               <Icon name="open" size={13} />
@@ -347,10 +430,13 @@ const safeViewerJson = JSON.stringify({
             style="font-size:11px;cursor:pointer;word-break:break-all;text-align:left;"
             data-copy={initialTab.sha256}
             data-viewer-sha
-            title={locale === 'zh' ? '点击复制完整 SHA-256' : 'Click to copy full SHA-256'}
+            title={copy.detail.clickCopySha}
           >
             SHA-256: {initialTab.sha256}
           </button>
+          <span class="hidden" style="font-size:11px;color:var(--ink-muted);" data-viewer-sha-note>
+            {copy.detail.translationShaNote}
+          </span>
         </div>
 
         <div class="scroll-pane">
@@ -368,10 +454,11 @@ const safeViewerJson = JSON.stringify({
 
   <script type="application/json" id="viewer-data" set:html={safeViewerJson}></script>
 
-  <script is:inline>
+  <script is:inline data-astro-rerun>
     (function () {
       const dataEl = document.getElementById('viewer-data');
-      if (!dataEl) return;
+      if (!dataEl || dataEl.hasAttribute('data-bound')) return;
+      dataEl.setAttribute('data-bound', '1');
 
       const data = JSON.parse(dataEl.textContent || '{}');
       const tabsData = Array.isArray(data.tabs) ? data.tabs : [];
@@ -379,6 +466,9 @@ const safeViewerJson = JSON.stringify({
 
       const tablist = document.querySelector('[data-viewer-tabs]');
       const tabButtons = tablist ? Array.from(tablist.querySelectorAll('[data-viewer-tab]')) : [];
+      const langSwitch = document.querySelector('[data-viewer-lang-switch]');
+      const langButtons = langSwitch ? Array.from(langSwitch.querySelectorAll('[data-viewer-lang]')) : [];
+      const translationNotice = document.querySelector('[data-translation-notice]');
       const searchInput = document.querySelector('[data-viewer-search]');
       const matchBadge = document.querySelector('[data-viewer-match-count]');
       const clearBtn = document.querySelector('[data-viewer-clear]');
@@ -387,6 +477,7 @@ const safeViewerJson = JSON.stringify({
       const pathEl = document.querySelector('[data-viewer-path]');
       const sizeEl = document.querySelector('[data-viewer-size]');
       const shaEl = document.querySelector('[data-viewer-sha]');
+      const shaNoteEl = document.querySelector('[data-viewer-sha-note]');
       const rawLink = document.querySelector('[data-viewer-raw]');
       const copyBtn = document.querySelector('[data-viewer-copy]');
       const dlBtn = document.querySelector('[data-viewer-download]');
@@ -397,6 +488,7 @@ const safeViewerJson = JSON.stringify({
       const mitDlBtn = document.querySelector('[data-mit-download]');
 
       let activeIndex = 0;
+      let activeLang = 'original';
 
       function escapeHtml(str) {
         return str
@@ -414,26 +506,46 @@ const safeViewerJson = JSON.stringify({
         return text.replace('[YEAR]', year).replace('[COPYRIGHT HOLDER]', holder);
       }
 
+      function isUsingTranslation(tab) {
+        return Boolean(activeLang === 'localized' && tab && tab.translatedText);
+      }
+
       function getCurrentText() {
         const tab = tabsData[activeIndex];
-        const raw = tab ? String(tab.text || '') : '';
-        return tab && tab.isMerged ? applyMitPlaceholders(raw) : raw;
+        if (!tab) return '';
+        const raw = isUsingTranslation(tab) ? String(tab.translatedText || '') : String(tab.text || '');
+        return tab.isMerged ? applyMitPlaceholders(raw) : raw;
       }
 
       function renderViewer() {
         const tab = tabsData[activeIndex];
         if (!tab || !preEl) return;
 
+        const usingTr = isUsingTranslation(tab);
         const text = getCurrentText();
         const query = searchInput ? searchInput.value.trim() : '';
 
-        if (filenameEl) filenameEl.textContent = tab.filename;
-        if (pathEl) pathEl.textContent = tab.path;
-        if (sizeEl) sizeEl.textContent = tab.lines + ' lines · ' + tab.sizeLabel;
-        if (shaEl) {
-          shaEl.textContent = 'SHA-256: ' + tab.sha256;
-          shaEl.setAttribute('data-copy', tab.sha256);
+        if (filenameEl) filenameEl.textContent = usingTr ? tab.localizedFilename : tab.filename;
+        if (pathEl) pathEl.textContent = usingTr ? tab.localizedFilename : tab.path;
+        if (sizeEl) {
+          sizeEl.textContent = usingTr
+            ? tab.translatedLines + ' lines · ' + tab.translatedSizeLabel
+            : tab.lines + ' lines · ' + tab.sizeLabel;
         }
+        if (shaEl) {
+          shaEl.classList.toggle('hidden', usingTr);
+          if (!usingTr) {
+            shaEl.textContent = 'SHA-256: ' + tab.sha256;
+            shaEl.setAttribute('data-copy', tab.sha256);
+          }
+        }
+        if (shaNoteEl) {
+          shaNoteEl.classList.toggle('hidden', !usingTr);
+        }
+        if (translationNotice) {
+          translationNotice.classList.toggle('hidden', !usingTr);
+        }
+        preEl.classList.toggle('license-pre--wrapped', usingTr);
         if (rawLink) rawLink.setAttribute('href', tab.path);
 
         if (!query) {
@@ -529,11 +641,25 @@ const safeViewerJson = JSON.stringify({
         });
       }
 
+      langButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          activeLang = btn.getAttribute('data-viewer-lang') || 'original';
+          if (langSwitch) langSwitch.style.setProperty('--sw-index', String(idx));
+          langButtons.forEach((b, i) => {
+            const active = i === idx;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.classList.toggle('is-active', active);
+          });
+          renderViewer();
+        });
+      });
+
       if (dlBtn) {
         dlBtn.addEventListener('click', () => {
           const tab = tabsData[activeIndex];
           if (!tab) return;
-          triggerDownload(tab.filename, getCurrentText());
+          const outName = isUsingTranslation(tab) ? tab.localizedFilename : tab.filename;
+          triggerDownload(outName, getCurrentText());
         });
       }
 

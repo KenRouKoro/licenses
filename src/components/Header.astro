@@ -1,107 +1,127 @@
 ---
-import { UI_COPY, type Locale } from '../data/licenses';
+import {
+  LOCALE_LIST,
+  getLocaleMeta,
+  getLocalePack,
+  localizePath,
+  type Locale,
+} from '../data/licenses';
+import Icon from './Icon.astro';
 
 export interface Props {
   locale: Locale;
   activeNav?: 'overview' | 'licenses' | 'artifacts' | 'adopt';
-  altPath: string;
+  routePath: string;
 }
 
-const { locale, activeNav, altPath } = Astro.props;
-const copy = UI_COPY[locale];
+const { locale, activeNav, routePath } = Astro.props;
+const pack = getLocalePack(locale);
+const currentMeta = getLocaleMeta(locale);
 
-const homeHref = locale === 'zh' ? '/' : '/en/';
-const licensesHref = locale === 'zh' ? '/licenses/gpl3-oc-1.0/' : '/en/licenses/gpl3-oc-1.0/';
-const adoptHref = locale === 'zh' ? '/#adopt' : '/en/#adopt';
-const artifactsHref = locale === 'zh' ? '/artifacts/' : '/en/artifacts/';
+const homeHref = localizePath('/', locale);
+const licensesHref = localizePath('/licenses/gpl3-oc-1.0/', locale);
+const adoptHref = `${homeHref}#adopt`;
+const artifactsHref = localizePath('/artifacts/', locale);
 
-const currentPath = Astro.url.pathname;
-const zhHref = locale === 'zh' ? currentPath : altPath;
-const enHref = locale === 'en' ? currentPath : altPath;
-
-const surfaceOptions =
-  locale === 'zh'
-    ? [
-        { id: 'cloud', label: '云白' },
-        { id: 'mist', label: '冰川' },
-        { id: 'dark', label: '暗夜' },
-      ]
-    : [
-        { id: 'cloud', label: 'Cloud' },
-        { id: 'mist', label: 'Mist' },
-        { id: 'dark', label: 'Dark' },
-      ];
+const languageItems = LOCALE_LIST.map((meta) => ({
+  ...meta,
+  href: localizePath(routePath, meta.id),
+  toast: getLocalePack(meta.id).langChangedToast,
+  isCurrent: meta.id === locale,
+}));
 ---
 
-<header class="topbar">
+<header
+  class="topbar"
+  transition:persist="topbar"
+  transition:name="topbar"
+  transition:animate="none"
+>
   <div class="topbar-inner">
-    <a href={homeHref} class="brand">
+    <a href={homeHref} class="brand" data-nav-brand>
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-title">FOXDEN.LIC</span>
       <span class="brand-sub">license.foxdenlab.dev</span>
     </a>
 
-    <nav class="topnav" aria-label={locale === 'zh' ? '主导航' : 'Primary navigation'}>
-      <a href={homeHref} class:list={['topnav-link', activeNav === 'overview' && 'is-active']}>
+    <nav class="topnav" aria-label={pack.primaryNavLabel} data-nav-primary>
+      <a href={homeHref} class:list={['topnav-link', activeNav === 'overview' && 'is-active']} data-nav-key="overview">
         <span class="nav-num">01</span>
-        {copy.nav.overview}
+        <span class="nav-label">{pack.nav.overview}</span>
       </a>
-      <a href={licensesHref} class:list={['topnav-link', activeNav === 'licenses' && 'is-active']}>
+      <a href={adoptHref} class:list={['topnav-link', activeNav === 'adopt' && 'is-active']} data-nav-key="adopt">
         <span class="nav-num">02</span>
-        {copy.nav.licenses}
+        <span class="nav-label">{pack.nav.adopt}</span>
       </a>
-      <a href={adoptHref} class:list={['topnav-link', activeNav === 'adopt' && 'is-active']}>
+      <a href={licensesHref} class:list={['topnav-link', activeNav === 'licenses' && 'is-active']} data-nav-key="licenses">
         <span class="nav-num">03</span>
-        {copy.nav.adopt}
+        <span class="nav-label">{pack.nav.licenses}</span>
       </a>
-      <a href={artifactsHref} class:list={['topnav-link', activeNav === 'artifacts' && 'is-active']}>
+      <a href={artifactsHref} class:list={['topnav-link', activeNav === 'artifacts' && 'is-active']} data-nav-key="artifacts">
         <span class="nav-num">04</span>
-        {copy.nav.artifacts}
+        <span class="nav-label">{pack.nav.artifacts}</span>
       </a>
     </nav>
 
     <div class="topbar-controls">
-      <div
-        class="fox-switch"
-        style="--sw-count: 3; --sw-index: 0;"
-        data-surface-switch
-        role="group"
-        aria-label={locale === 'zh' ? '表面主题切换' : 'Surface switcher'}
+      <button
+        type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        data-label-to-dark={pack.buttons.toggleDark}
+        data-label-to-light={pack.buttons.toggleLight}
+        aria-label={pack.buttons.toggleDark}
+        title={pack.buttons.toggleDark}
+        aria-pressed="false"
       >
-        {surfaceOptions.map((opt) => (
-          <button
-            type="button"
-            class="fox-switch-item"
-            data-surface-set={opt.id}
-            aria-pressed={opt.id === 'cloud' ? 'true' : 'false'}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
+        <span class="theme-toggle-icon theme-toggle-icon--moon" aria-hidden="true">
+          <Icon name="moon" size={18} />
+        </span>
+        <span class="theme-toggle-icon theme-toggle-icon--sun" aria-hidden="true">
+          <Icon name="sunny" size={18} />
+        </span>
+      </button>
 
-      <div
-        class="fox-switch"
-        style={`--sw-count: 2; --sw-index: ${locale === 'zh' ? 0 : 1};`}
-        role="group"
-        aria-label={locale === 'zh' ? '语言切换' : 'Language switcher'}
-      >
-        <a
-          href={zhHref}
-          hreflang="zh-CN"
-          class:list={['fox-switch-item', locale === 'zh' && 'is-active']}
-          aria-selected={locale === 'zh' ? 'true' : 'false'}
+      <div class="lang-dropdown" data-lang-dropdown>
+        <button
+          type="button"
+          class="lang-trigger"
+          data-lang-trigger
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-label={pack.langSwitcherLabel}
+          title={pack.langSwitcherLabel}
         >
-          中文
-        </a>
-        <a
-          href={enHref}
-          hreflang="en"
-          class:list={['fox-switch-item', locale === 'en' && 'is-active']}
-          aria-selected={locale === 'en' ? 'true' : 'false'}
+          <span class="lang-code mono" data-lang-current-code>{currentMeta.shortCode}</span>
+          <span class="lang-current" data-lang-current-name>{currentMeta.nativeName}</span>
+          <Icon name="chevron-down" size={15} class="lang-chevron" />
+        </button>
+
+        <div
+          class="lang-menu"
+          role="listbox"
+          aria-label={pack.langSwitcherLabel}
+          data-lang-menu
+          hidden
         >
-          EN
-        </a>
+          {languageItems.map((item) => (
+            <a
+              href={item.href}
+              hreflang={item.htmlLang}
+              role="option"
+              aria-selected={item.isCurrent ? 'true' : 'false'}
+              class:list={['lang-option', item.isCurrent && 'is-active']}
+              data-lang-option={item.id}
+              data-lang-toast={item.toast}
+            >
+              <span class="lang-opt-code mono">{item.shortCode}</span>
+              <span class="lang-opt-name">{item.nativeName}</span>
+              <span class:list={['lang-opt-check', !item.isCurrent && 'hidden']} data-lang-check>
+                <Icon name="checkmark" size={14} />
+              </span>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   </div>
