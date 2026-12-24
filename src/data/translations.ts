@@ -48,10 +48,10 @@ const PART_II_HEADERS: Record<TranslatableLocale, Record<string, string>> = {
     'Apache-2.0.txt': '제2부: Apache 라이선스 버전 2.0 (기본 라이선스 참고 번역)',
   },
   'ko-kp': {
-    'GPL-3.0.txt': '제2부: GNU 일반 공중 사용허가서 판본 3 (기본 라이쎈스 참고 번역)',
-    'LGPL-3.0.txt': '제2부: GNU 약소 일반 공중 사용허가서 판본 3 (기본 라이쎈스 참고 번역)',
-    'MIT.txt': '제2부: MIT 라이쎈스 (기본 라이쎈스 참고 번역)',
-    'Apache-2.0.txt': '제2부: Apache 라이쎈스 판본 2.0 (기본 라이쎈스 참고 번역)',
+    'GPL-3.0.txt': '제2부: GNU 일반공중 리용허가서 판본 3 (기본 라이쎈스 참고번역)',
+    'LGPL-3.0.txt': '제2부: GNU 약소 일반공중 리용허가서 판본 3 (기본 라이쎈스 참고번역)',
+    'MIT.txt': '제2부: MIT 라이쎈스 (기본 라이쎈스 참고번역)',
+    'Apache-2.0.txt': '제2부: Apache 라이쎈스 판본 2.0 (기본 라이쎈스 참고번역)',
   },
   ru: {
     'GPL-3.0.txt': 'ЧАСТЬ II: GNU GENERAL PUBLIC LICENSE, ВЕРСИЯ 3 (СПРАВОЧНЫЙ ПЕРЕВОД БАЗОВОЙ ЛИЦЕНЗИИ)',
@@ -65,7 +65,7 @@ const PART_III_HEADERS: Record<TranslatableLocale, string> = {
   zh: '第三部分：GNU 通用公共许可证第 3 版（由 LGPLv3 援引并入）',
   ja: '第 III 部：GNU 一般公衆利用許諾書 バージョン 3（LGPLv3 により組み込み）',
   ko: '제3부: GNU 일반 공중 사용 허가서 버전 3 (LGPLv3에 의해 포함됨)',
-  'ko-kp': '제3부: GNU 일반 공중 사용허가서 판본 3 (LGPLv3에 의하여 포함됨)',
+  'ko-kp': '제3부: GNU 일반공중 리용허가서 판본 3 (LGPLv3에 의하여 포함됨)',
   ru: 'ЧАСТЬ III: GNU GENERAL PUBLIC LICENSE, ВЕРСИЯ 3 (ВКЛЮЧЕНА ПО ССЫЛКЕ ИЗ LGPLv3)',
 };
 
