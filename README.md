@@ -1,6 +1,6 @@
 # Open Claude (OC) License Variants
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [조선어](README.ko-KP.md) | [Русский](README.ru.md)
 
 This repository maintains **Open Claude (OC-1.0)** license variants built on top of **GNU GPLv3**, **GNU LGPLv3**, **MIT**, and **Apache License 2.0**, together with the static portal published at `https://license.foxdenlab.dev`.
 
@@ -58,7 +58,11 @@ Inspired by [delip/declauded](https://github.com/delip/declauded) (`MITNC-1.0`),
 ├── src/                             # Astro multilingual portal (zh, en, ja, ko, ko-kp, ru)
 │   └── data/license-translations/   # Non-binding reference translations (English controls)
 ├── README.md
-└── README.zh-CN.md
+├── README.zh-CN.md
+├── README.ja.md
+├── README.ko.md
+├── README.ko-KP.md
+└── README.ru.md
 ```
 
 ---

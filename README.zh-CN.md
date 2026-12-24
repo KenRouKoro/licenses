@@ -1,6 +1,6 @@
 # Open Claude (OC) 许可证变体
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 | [日本語](README.ja.md) | [한국어](README.ko.md) | [조선어](README.ko-KP.md) | [Русский](README.ru.md)
 
 本仓库维护基于 **GNU GPLv3**、**GNU LGPLv3**、**MIT** 与 **Apache License 2.0** 的 **Open Claude (OC-1.0)** 许可证变体，以及部署于 `https://license.foxdenlab.dev` 的纯静态多语言站点。
 
@@ -58,7 +58,11 @@
 ├── src/                             # Astro 多语言门户（zh、en、ja、ko、ko-kp、ru）
 │   └── data/license-translations/   # 非约束性参考译文（以英文原文为准）
 ├── README.md
-└── README.zh-CN.md
+├── README.zh-CN.md
+├── README.ja.md
+├── README.ko.md
+├── README.ko-KP.md
+└── README.ru.md
 ```
 
 ---
